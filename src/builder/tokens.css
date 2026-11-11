@@ -1,0 +1,79 @@
+:root {
+  --fb-primary: #5b5bd6;
+  --fb-primary-hover: #4c4ac2;
+  --fb-primary-soft: #eeeefc;
+  --fb-primary-border: #c9c9f0;
+  --fb-accent: #ec4899;
+  --fb-trust: #0e9f6e;
+  --fb-trust-soft: #e3f5ee;
+
+  --fb-ink: #16182d;
+  --fb-ink-2: #4b4e69;
+  --fb-ink-3: #8a8da8;
+  --fb-line: #e4e5ef;
+  --fb-line-strong: #cdcfe0;
+  --fb-bg: #f6f6fa;
+  --fb-canvas: #ecebf4;
+  --fb-surface: #ffffff;
+  --fb-surface-2: #fafafd;
+
+  --fb-error: #dc2626;
+  --fb-error-soft: #fdecec;
+  --fb-warning: #b45309;
+  --fb-warning-soft: #fdf3e1;
+  --fb-success: #0e9f6e;
+  --fb-success-soft: #e3f5ee;
+  --fb-info: #2563eb;
+  --fb-info-soft: #e8f0fd;
+
+  --fb-node-welcome: #0ea5e9;   --fb-node-welcome-soft: #e4f4fc;
+  --fb-node-choice: #8b5cf6;    --fb-node-choice-soft: #f1ebfd;
+  --fb-node-input: #6366f1;     --fb-node-input-soft: #ececfd;
+  --fb-node-form: #2563eb;      --fb-node-form-soft: #e8f0fd;
+  --fb-node-processing: #d97706;--fb-node-processing-soft: #fcf1df;
+  --fb-node-calculation: #475569; --fb-node-calculation-soft: #eef1f5;
+  --fb-node-result: #0e9f6e;    --fb-node-result-soft: #e3f5ee;
+
+  --fb-font-ui: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fb-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  --fb-text-xs: 12px;
+  --fb-text-sm: 14px;
+  --fb-text-base: 16px;
+  --fb-text-md: 15px;
+  --fb-text-lg: 18px;
+  --fb-text-xl: 22px;
+  --fb-text-2xl: 28px;
+  --fb-weight-normal: 400;
+  --fb-weight-medium: 500;
+  --fb-weight-semibold: 600;
+  --fb-weight-bold: 700;
+
+  --fb-space-1: 4px;
+  --fb-space-2: 8px;
+  --fb-space-3: 12px;
+  --fb-space-4: 16px;
+  --fb-space-5: 20px;
+  --fb-space-6: 24px;
+  --fb-space-8: 32px;
+  --fb-space-10: 40px;
+
+  --fb-radius-sm: 6px;
+  --fb-radius-md: 8px;
+  --fb-radius-lg: 12px;
+  --fb-radius-xl: 16px;
+  --fb-radius-full: 999px;
+
+  --fb-shadow-sm: 0 1px 2px rgba(22, 24, 45, 0.06);
+  --fb-shadow-md: 0 2px 8px rgba(22, 24, 45, 0.08);
+  --fb-shadow-lg: 0 8px 28px rgba(22, 24, 45, 0.12);
+  --fb-shadow-node: 0 1px 3px rgba(22, 24, 45, 0.07), 0 6px 16px rgba(22, 24, 45, 0.05);
+  --fb-shadow-node-selected: 0 0 0 2px var(--fb-primary), 0 8px 24px rgba(91, 91, 214, 0.22);
+
+  --fb-focus-ring: 0 0 0 3px rgba(91, 91, 214, 0.35);
+
+  --fb-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --fb-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --fb-dur-fast: 120ms;
+  --fb-dur-base: 200ms;
+  --fb-dur-slow: 320ms;
+}

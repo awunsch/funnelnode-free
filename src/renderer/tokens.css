@@ -1,0 +1,63 @@
+.wpfb-funnel {
+  --wpfb-color-primary: #4f46e5;
+  --wpfb-color-primary-hover: #4338ca;
+  --wpfb-color-secondary: #8b5cf6;
+  --wpfb-color-accent: #ec4899;
+  --wpfb-color-background: #f9fafb;
+  --wpfb-color-surface: #ffffff;
+  --wpfb-color-text: #111827;
+  --wpfb-color-text-muted: #6b7280;
+  --wpfb-color-border: #e5e7eb;
+  --wpfb-color-error: #dc2626;
+  --wpfb-color-success: #059669;
+  --wpfb-color-button-text: #ffffff;
+
+  --wpfb-font-family-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --wpfb-font-family-heading: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --wpfb-base-size: 16px;
+  --wpfb-text-sm: 0.875rem;
+  --wpfb-text-base: 1rem;
+  --wpfb-text-h3: 1.25rem;
+  --wpfb-text-h2: 1.5625rem;
+  --wpfb-text-h1: 1.953rem;
+  --wpfb-line-height: 1.6;
+  --wpfb-heading-weight: 700;
+  --wpfb-body-weight: 400;
+  --wpfb-button-font-size: var(--wpfb-text-base);
+  --wpfb-checkbox-font-size: var(--wpfb-text-base);
+
+  --wpfb-button-radius: 12px;
+  --wpfb-button-padding-y: 14px;
+  --wpfb-button-padding-x: 28px;
+  --wpfb-button-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
+  --wpfb-button-transform: none;
+  --wpfb-button-letter-spacing: normal;
+
+  --wpfb-field-radius: 10px;
+  --wpfb-field-border-width: 1px;
+  --wpfb-field-background: #ffffff;
+  --wpfb-field-text: #111827;
+  --wpfb-field-text-muted: #6b7280;
+  --wpfb-focus-ring-color: #4f46e5;
+  --wpfb-focus-ring-width: 3px;
+
+  --wpfb-measure: 62ch;
+  --wpfb-result-width: 720px;
+
+  --wpfb-container-width: 1000px;
+  --wpfb-space-xs: 6px;
+  --wpfb-space-sm: 12px;
+  --wpfb-space-md: 20px;
+  --wpfb-space-lg: 32px;
+  --wpfb-space-xl: 48px;
+  --wpfb-card-radius: 16px;
+  --wpfb-card-shadow: 0 4px 24px rgba(17, 24, 39, 0.08);
+
+  --wpfb-transition: 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wpfb-funnel {
+    --wpfb-transition: 0ms linear;
+  }
+}
