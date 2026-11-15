@@ -89,7 +89,7 @@
             v-for="t in stepTypes"
             :key="t"
             class="fb-add__item"
-            :class="{ 'is-pro-locked': proLocked(t) }"
+            :class="{ 'is-pro-only': proLocked(t) }"
             @click="proLocked(t) ? openProUpsell(isProBuild ? manageUrl : upgradeUrl) : add(t)"
           >
             <span class="fb-add__icon" :style="{ background: colorsSoft[t], color: colors[t] }">

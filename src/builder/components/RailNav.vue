@@ -4,18 +4,10 @@
       <img v-if="brandLogo" class="fb-rail__logo" :src="brandLogo" alt="FunnelNode" />
       <template v-else>FunnelNode</template>
       <a
-        v-if="!isProBuild"
         class="fb-rail__edition is-free"
         :href="upgradeUrl"
         :title="t('edition_free_title')"
       >{{ t('edition_free') }}</a>
-      <a
-        v-else-if="!isPro"
-        class="fb-rail__edition is-lapsed"
-        :href="manageUrl"
-        :title="t('edition_lapsed_title')"
-      >{{ t('pro_badge') }} <i class="ti ti-alert-triangle" aria-hidden="true"></i></a>
-      <span v-else class="fb-rail__edition is-pro">{{ t('pro_badge') }}</span>
     </div>
 
     <a class="fb-rail__item" :class="{ 'is-active': active === 'funnels' }" :href="nav.funnels">
@@ -40,7 +32,7 @@
 
     <span class="fb-rail__spacer"></span>
 
-    <a v-if="!isProBuild" class="fb-rail__upsell" :href="upgradeUrl">
+    <a class="fb-rail__upsell" :href="upgradeUrl">
       <span class="fb-rail__upsell-title"><i class="ti ti-sparkles" aria-hidden="true"></i>{{ t('upsell_title') }}</span>
       <span class="fb-rail__upsell-text">{{ t('upsell_text') }}</span>
       <span class="fb-rail__upsell-cta">{{ t('upsell_cta') }} <i class="ti ti-arrow-right" aria-hidden="true"></i></span>
@@ -61,7 +53,7 @@ import { isPro, isProBuild, manageUrl, upgradeUrl } from '../edition'
 
 defineProps<{ active: 'funnels' | 'submissions' | 'settings' }>()
 
-const nav = window.wpfbBuilder?.nav ?? { funnels: '#', submissions: '#', settings: '#', docs: '' }
-const brandLogo = window.wpfbBuilder?.brandLogo ?? ''
-const version = window.wpfbBuilder?.version ?? ''
+const nav = window.funnelnodeBuilder?.nav ?? { funnels: '#', submissions: '#', settings: '#', docs: '' }
+const brandLogo = window.funnelnodeBuilder?.brandLogo ?? ''
+const version = window.funnelnodeBuilder?.version ?? ''
 </script>

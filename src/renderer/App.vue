@@ -7,7 +7,6 @@
       :show-label="store.progressDisplay.showLabel"
     />
     <StepRouter />
-    <TurnstileWidget v-if="TurnstileWidget && pro && store.turnstileNeeded" />
   </div>
 
   <TrustBar v-if="showTrustBar" :bar="trustBar" />
@@ -27,6 +26,7 @@ const config = inject('wpfbConfig')
 const TrustBar = __FB_PRO__ ? TrustBarPro : null
 const TurnstileWidget = __FB_PRO__ ? TurnstileWidgetPro : null
 const pro = proActive(config)
+const isPro = pro
 
 const trustBar = computed(() => config.settings?.trust_bar ?? {})
 

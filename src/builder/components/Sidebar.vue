@@ -42,68 +42,11 @@
           </p>
 
           <ProTeaser
-            v-else-if="condType && !isPro"
+            v-else-if="condType"
             compact
             :feature="t('with_condition')"
             :text="t('conditions_free_hint')"
           />
-
-          <template v-else-if="condType">
-            <div class="field">
-              <label>{{ t('path_logic') }}</label>
-              <FbSegmented
-                :model-value="edgeMode"
-                :options="[
-                  { label: t('always'), value: 'always' },
-                  { label: t('with_condition'), value: 'cond' },
-                ]"
-                :aria-label="t('path_logic')"
-                @update:model-value="setEdgeMode"
-              />
-            </div>
-
-            <template v-if="cond">
-              <div class="zone">
-                <span class="zone__word">{{ t('mapping_if') }}</span>
-                <p class="edge-check">{{ condSubjectLabel }}</p>
-                <div class="zone__row">
-                  <FbSelect
-                    v-model="cond.operator"
-                    :options="operatorOptions"
-                    :aria-label="t('operator')"
-                    :class="{ zone__span: cond.operator === 'between' }"
-                  />
-                  <FbSelect
-                    v-if="cond.operator !== 'between' && condType === 'choice'"
-                    v-model="cond.value"
-                    :options="choiceValueOptions"
-                    :aria-label="t('compare_value')"
-                  />
-                  <FbNumber
-                    v-else-if="cond.operator !== 'between' && (condType === 'calc' || condType === 'input-number')"
-                    v-model="cond.value"
-                    :aria-label="t('compare_value')"
-                  />
-                  <FbInput
-                    v-else-if="cond.operator !== 'between'"
-                    v-model="cond.value"
-                    :aria-label="t('compare_value')"
-                  />
-                </div>
-                <div v-if="cond.operator === 'between'" class="zone__row zone__row--range">
-                  <FbNumber v-model="cond.value" :aria-label="t('range_from')" />
-                  <span class="zone__join">{{ t('range_and') }}</span>
-                  <FbNumber v-model="cond.value2" :aria-label="t('range_to')" />
-                </div>
-              </div>
-              <div class="zone">
-                <span class="zone__word">{{ t('logic_then') }}</span>
-                <p class="zone__sentence">{{ t('edge_then_sentence') }}</p>
-              </div>
-            </template>
-
-            <p class="hint">{{ t('cond_priority_hint') }}</p>
-          </template>
 
           <p v-else class="hint">{{ t('no_condition_hint') }}</p>
         </div>
@@ -157,11 +100,7 @@
             </div>
 
             <hr />
-            <template v-if="VideoSettings && isPro">
-              <VideoSettings :config="cfg" />
-              <p v-if="cfg.video?.type && cfg.video.type !== 'none'" class="hint">{{ t('video_replaces_image_hint') }}</p>
-            </template>
-            <ProTeaser v-else compact :feature="t('video_label')" />
+            <ProTeaser compact :feature="t('video_label')" />
 
             <hr />
             <TrustNoteSettings :config="cfg" />
@@ -239,15 +178,6 @@
             </div>
             <div class="field"><label>{{ t('placeholder') }}</label><FbInput v-model="cfg.placeholder" /></div>
             <FbToggle v-model="cfg.required" :label="t('required_field')" />
-            <div v-if="cfg.field_type === 'phone'" class="field">
-              <label>{{ t('phone_default_country') }}</label>
-              <FbSelect
-                :model-value="cfg.default_country || 'DE'"
-                :options="phoneCountryOptions"
-                @update:model-value="(v) => (cfg.default_country = v)"
-              />
-              <p class="hint">{{ t('phone_default_country_hint') }}</p>
-            </div>
             <FbToggle
               v-if="cfg.field_type === 'number'"
               :model-value="!!cfg.use_in_calc"
@@ -298,15 +228,7 @@
             <div class="field"><label>{{ t('subtext') }}</label><FbTokenText :key="`s-${node.id}`" v-model="cfg.subtext" :tokens="textPlaceholders" multiline /></div>
             <PlaceholderPalette v-if="textPlaceholders.length" :items="textPlaceholders" @insert="insertPlaceholder" />
             <div class="field"><label>{{ t('submit_button') }}</label><FbInput v-model="cfg.submit_text" /></div>
-            <FbToggle
-              v-if="isPro"
-              :model-value="cfg.is_conversion === true"
-              :label="t('is_conversion_label')"
-              :description="t('is_conversion_hint')"
-              @update:model-value="(v) => (cfg.is_conversion = v)"
-            />
             <ProTeaser
-              v-else
               compact
               :feature="t('is_conversion_label')"
               :text="formHasFollowUp ? t('conversion_free_hint') : t('is_conversion_hint')"
@@ -409,16 +331,6 @@
                 <p class="hint">{{ t('autofill_hint') }}</p>
               </div>
 
-              <div v-if="f.type === 'phone'" class="field">
-                <label>{{ t('phone_default_country') }}</label>
-                <FbSelect
-                  :model-value="f.default_country || 'DE'"
-                  :options="phoneCountryOptions"
-                  @update:model-value="(v) => (f.default_country = v)"
-                />
-                <p class="hint">{{ t('phone_default_country_hint') }}</p>
-              </div>
-
               <template v-if="f.type === 'hidden'">
                 <div class="field">
                   <label>{{ t('hidden_source_label') }}</label>
@@ -455,49 +367,6 @@
                     <p class="hint">{{ t('hidden_text_hint') }}</p>
                   </template>
                 </div>
-              </template>
-
-              <template v-if="f.type === 'file'">
-                <div class="field">
-                  <label>{{ t('upload_types_label') }}</label>
-                  <div class="upload-groups">
-                    <button
-                      v-for="group in uploadGroups"
-                      :key="group.id"
-                      type="button"
-                      class="upload-group"
-                      :class="{ 'is-on': groupState(f, group) !== 'off' }"
-                      :aria-pressed="groupState(f, group) !== 'off'"
-                      @click="toggleGroup(f, group)"
-                    >
-                      <i :class="['ti', group.icon]" aria-hidden="true"></i>
-                      <span class="upload-group__name">{{ group.label }}</span>
-                      <span class="upload-group__ext">{{ group.exts.join(', ') }}</span>
-                    </button>
-                  </div>
-                  <p v-if="!acceptList(f).length" class="hint hint--warn">{{ t('upload_types_empty') }}</p>
-                </div>
-                <div class="zone__row">
-                  <div class="field">
-                    <label>{{ t('upload_max_files') }}</label>
-                    <FbNumber
-                      :model-value="Number(f.max_files) || 1"
-                      :min="1"
-                      :max="10"
-                      @update:model-value="(v) => (f.max_files = Math.min(10, Math.max(1, Number(v) || 1)))"
-                    />
-                  </div>
-                  <div class="field">
-                    <label>{{ t('upload_max_size') }}</label>
-                    <FbNumber
-                      :model-value="Number(f.max_size_mb) || 5"
-                      :min="1"
-                      :max="serverMaxMb"
-                      @update:model-value="(v) => (f.max_size_mb = Math.min(serverMaxMb, Math.max(1, Number(v) || 5)))"
-                    />
-                  </div>
-                </div>
-                <p class="hint">{{ tf('upload_server_limit', String(serverMaxMb)) }}</p>
               </template>
 
               <template v-if="f.type === 'select'">
@@ -555,55 +424,18 @@
           </template>
 
           <template v-else-if="node.type === 'calculation'">
-            <template v-if="FormulaEditor && OutputsEditor && isPro">
-              <FormulaEditor :key="node.id" :config="cfg" :node-id="node.id" />
-              <p class="hint">{{ tf('result_key_hint', cfg.result_key || 'result') }}</p>
-              <hr />
-              <OutputsEditor :key="`out-${node.id}`" :config="cfg" :node-id="node.id" />
-            </template>
-            <ProTeaser v-else :feature="t('step_calculation')" :text="t('pro_inactive_node')" />
+            <ProTeaser :feature="t('step_calculation')" :text="t('pro_inactive_node')" />
           </template>
 
           <template v-else-if="node.type === 'mapping'">
-            <MappingEditor v-if="MappingEditor && isPro" :key="node.id" :config="cfg" :node-id="node.id" />
-            <ProTeaser v-else :feature="t('step_mapping')" :text="t('pro_inactive_node')" />
+            <ProTeaser :feature="t('step_mapping')" :text="t('pro_inactive_node')" />
           </template>
 
           <ProTeaser
-            v-else-if="node.type === 'abtest' && !isPro"
+            v-else-if="node.type === 'abtest'"
             :feature="t('step_abtest')"
             :text="t('pro_inactive_node')"
           />
-          <template v-else-if="node.type === 'abtest'">
-            <p class="hint">{{ t('abtest_editor_hint') }}</p>
-            <div v-for="(variant, index) in cfg.variants" :key="variant.id" class="ab-variant">
-              <FbInput v-model="variant.label" :placeholder="`${t('abtest_variant')} ${String.fromCharCode(65 + index)}`" />
-              <FbNumber v-model="variant.weight" :min="0" :max="100" />
-              <span class="ab-variant__pct">%</span>
-              <FbButton
-                v-if="cfg.variants.length > 2"
-                variant="danger"
-                size="sm"
-                icon="ti-x"
-                :aria-label="t('abtest_remove_variant')"
-                @click="removeVariant(index)"
-              />
-            </div>
-            <p class="hint" :class="{ 'ab-sum-warn': weightSum !== 100 }">
-              {{ tf('abtest_sum', weightSum) }}
-            </p>
-            <FbButton
-              v-if="cfg.variants.length < 4"
-              variant="secondary"
-              size="sm"
-              icon="ti-plus"
-              @click="addVariant"
-            >
-              {{ t('abtest_add_variant') }}
-            </FbButton>
-            <hr />
-            <p class="hint">{{ t('abtest_routing_hint') }}</p>
-          </template>
 
           <template v-else-if="node.type === 'result'">
             <ResultBlocksEditor
@@ -615,15 +447,10 @@
             <PlaceholderPalette v-if="textPlaceholders.length" :items="textPlaceholders" @insert="insertPlaceholder" />
 
             <hr />
-            <VideoSettings v-if="VideoSettings && isPro" :config="cfg" />
-            <ProTeaser v-else compact :feature="t('video_label')" />
+            <ProTeaser compact :feature="t('video_label')" />
 
             <hr />
-            <template v-if="isPro">
-              <FbToggle v-model="cfg.show_booking" :label="t('embed_calendar')" />
-              <div v-if="cfg.show_booking" class="field"><label>{{ t('calendar_url') }}</label><FbInput v-model="cfg.booking_url" /></div>
-            </template>
-            <ProTeaser v-else compact :feature="t('embed_calendar')" />
+            <ProTeaser compact :feature="t('embed_calendar')" />
             <FbToggle
               :model-value="cfg.show_restart !== false"
               :label="t('show_restart_label')"
@@ -694,12 +521,15 @@ import { useUiStore } from '../stores/ui'
 import { VueDraggable } from 'vue-draggable-plus'
 import { STEP_LABELS, STEP_COLORS, STEP_COLORS_SOFT, STEP_ICONS, defaultConfig, shortId } from '../stepConfig'
 import { AUTOFILL_TYPES, DIGIT_MAX, autofillOptionsFor } from '../fieldConfig'
-import { edgeConditionType, defaultConditionFor } from '../composables/useEdgeCondition'
+import { edgeConditionType } from '../composables/useEdgeCondition'
 import { collectTextPlaceholders } from '../composables/usePlaceholders'
 import ResultBlocksEditor from './ResultBlocksEditor.vue'
 import { migrateResultConfig } from '../../shared/result-blocks.js'
 import { t, tf, locale } from '../i18n'
 import { PHONE_COUNTRIES } from '../../pro/renderer/data/phone-countries'
+import { useUploadFieldConfig } from '../../pro/builder/composables/useUploadFieldConfig'
+import { useAbVariants } from '../../pro/builder/composables/useAbVariants'
+import { useEdgeConditionEditor } from '../../pro/builder/composables/useEdgeConditionEditor'
 import { defineAsyncComponent } from 'vue'
 import { isPro } from '../edition'
 import { PRO_FIELD_TYPES } from '../fieldConfig'
@@ -967,34 +797,6 @@ function addField(): void {
   cfg.value.fields.push({ id: shortId('field'), type: 'text', label: t('new_field'), placeholder: '', required: false })
 }
 
-const weightSum = computed(() =>
-  Array.isArray(cfg.value?.variants)
-    ? cfg.value.variants.reduce((sum: number, v: { weight?: number }) => sum + (Number(v.weight) || 0), 0)
-    : 0
-)
-
-function addVariant(): void {
-  const letter = String.fromCharCode(65 + cfg.value.variants.length)
-  cfg.value.variants = [
-    ...cfg.value.variants,
-    { id: shortId('var'), label: `${t('abtest_variant')} ${letter}`, weight: 0 },
-  ]
-}
-
-function removeVariant(i: number): void {
-  const removed = cfg.value.variants[i]
-  cfg.value.variants = cfg.value.variants.filter((_: unknown, idx: number) => idx !== i)
-
-  if (removed?.id && node.value) {
-    const orphaned = getEdges.value.filter(
-      (e) => e.source === node.value.id && e.sourceHandle === removed.id
-    )
-    if (orphaned.length) {
-      removeEdges(orphaned.map((e) => e.id))
-    }
-  }
-}
-
 function setAnimation(value: string): void {
   cfg.value.animation = value
   if (value === 'steps' && (!Array.isArray(cfg.value.steps) || !cfg.value.steps.length)) {
@@ -1037,10 +839,10 @@ function setFieldType(field: Record<string, any>, type: string): void {
     if (field.hidden_value === undefined) field.hidden_value = ''
     if (field.hidden_source === undefined) field.hidden_source = 'param'
   }
-  if (type === 'phone' && !field.default_country) {
+  if (__FB_PRO__ && type === 'phone' && !field.default_country) {
     field.default_country = 'DE'
   }
-  if (type === 'file') {
+  if (__FB_PRO__ && type === 'file') {
     if (!field.accept) field.accept = '.pdf,.doc,.docx'
     if (!field.max_files) field.max_files = 1
     if (!field.max_size_mb) field.max_size_mb = 5
@@ -1115,68 +917,9 @@ const edgeOptionBinding = computed<string | null>(() => {
 const condType = computed(() => edgeConditionType(edgeSource.value, edge.value?.sourceHandle))
 
 const cond = computed<any>(() => edge.value?.data?.condition ?? null)
-const edgeMode = computed(() => (cond.value ? 'cond' : 'always'))
-
-const condSubjectLabel = computed(() => {
-  if (condType.value === 'calc') {
-    return tf('result_from', edgeSourceLabel.value)
-  }
-  return tf('answer_from', edgeSourceLabel.value)
-})
-
-const operatorOptions = computed(() => {
-  const opLabels: Record<string, string> = {
-    greater_than: t('op_greater'),
-    less_than: t('op_less'),
-    equals: t('op_equals'),
-    not_equals: t('op_not_equals'),
-    contains: t('op_contains'),
-    not_contains: t('op_not_contains'),
-    between: t('op_between'),
-  }
-  const ops =
-    condType.value === 'choice'
-      ? ['contains', 'not_contains']
-      : condType.value === 'input-text'
-        ?
-          ['equals', 'not_equals', 'between']
-        : ['greater_than', 'less_than', 'equals', 'not_equals', 'between']
-  return ops.map((value) => ({ label: opLabels[value], value }))
-})
-
-watch(
-  () => cond.value?.operator,
-  (op) => {
-    if (!cond.value) {
-      return
-    }
-    if (op === 'between') {
-      cond.value.value2 ??= 0
-      if (typeof cond.value.value !== 'number') {
-        cond.value.value = Number(cond.value.value) || 0
-      }
-    } else if (cond.value.value2 !== undefined) {
-      delete cond.value.value2
-    }
-  }
-)
-
-const choiceValueOptions = computed(() =>
-  (edgeSource.value?.data?.config?.options ?? []).map((o: any) => ({
-    label: o.label || 'Option',
-    value: o.id,
-  }))
-)
-
-function setEdgeMode(mode: string): void {
-  if (!edge.value) {
-    return
-  }
-  edge.value.data = {
-    ...(edge.value.data ?? {}),
-    condition: mode === 'cond' ? defaultConditionFor(edgeSource.value, condType.value) : null,
-  }
-}
+const uploadsPro = (__FB_PRO__ ? useUploadFieldConfig() : null)!
+const abPro = (__FB_PRO__ ? useAbVariants(cfg, node) : null)!
+const condPro = (__FB_PRO__ ? useEdgeConditionEditor(edge, edgeSource, edgeSourceLabel, condType, cond) : null)!
 
 function conditionLabel(c: any): string {
   if (!c) {
@@ -1213,48 +956,6 @@ function removeSelectedEdge(): void {
     removeEdges([edge.value.id])
     ui.clear()
   }
-}
-
-const GROUP_META: Record<string, { icon: string; key: string }> = {
-  documents: { icon: 'ti-file-text', key: 'upload_group_documents' },
-  images: { icon: 'ti-photo', key: 'upload_group_images' },
-  spreadsheets: { icon: 'ti-table', key: 'upload_group_spreadsheets' },
-  presentations: { icon: 'ti-presentation', key: 'upload_group_presentations' },
-  archives: { icon: 'ti-file-zip', key: 'upload_group_archives' },
-  media: { icon: 'ti-movie', key: 'upload_group_media' },
-}
-
-const serverMaxMb = window.wpfbBuilder?.uploads?.maxMb ?? 100
-
-const uploadGroups = computed(() => {
-  const groups = window.wpfbBuilder?.uploads?.groups ?? {}
-  return Object.entries(groups).map(([id, exts]) => ({
-    id,
-    exts: exts as string[],
-    icon: GROUP_META[id]?.icon ?? 'ti-file',
-    label: GROUP_META[id] ? t(GROUP_META[id].key) : id,
-  }))
-})
-
-function acceptList(field: Record<string, any>): string[] {
-  return String(field.accept ?? '')
-    .split(',')
-    .map((part) => part.trim().replace(/^\./, '').toLowerCase())
-    .filter(Boolean)
-}
-
-function groupState(field: Record<string, any>, group: { exts: string[] }): 'off' | 'partial' | 'on' {
-  const active = acceptList(field)
-  const hits = group.exts.filter((ext) => active.includes(ext)).length
-  if (!hits) return 'off'
-  return hits === group.exts.length ? 'on' : 'partial'
-}
-
-function toggleGroup(field: Record<string, any>, group: { exts: string[] }): void {
-  const active = new Set(acceptList(field))
-  const enabled = groupState(field, group) !== 'off'
-  group.exts.forEach((ext) => (enabled ? active.delete(ext) : active.add(ext)))
-  field.accept = [...active].map((ext) => '.' + ext).join(',')
 }
 
 const HIDDEN_PRESETS = ['gclid', 'fbclid', 'ref', 'partner', 'utm_content', 'utm_term']
@@ -1294,7 +995,7 @@ function setHiddenMode(field: Record<string, any>, mode: string): void {
 }
 
 const inheritedConsentText = computed(
-  () => window.wpfbBuilder?.privacy?.consent_text || t('default_consent_text')
+  () => window.funnelnodeBuilder?.privacy?.consent_text || t('default_consent_text')
 )
 
 </script>

@@ -157,7 +157,7 @@ async function copyShortcode(id: number): Promise<void> {
   }, 1500)
 }
 
-const locale = window.wpfbBuilder?.locale || 'de-DE'
+const locale = window.funnelnodeBuilder?.locale || 'de-DE'
 
 function metaLine(f: FunnelListItem): string {
   const parts = [

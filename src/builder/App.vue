@@ -4,7 +4,6 @@
       <RailNav active="funnels" />
       <div class="fb-shell__content">
         <div class="fb-shell__inner">
-          <LicenseBanner />
           <Dashboard v-if="store.statsFunnelId" :key="store.statsFunnelId" :funnel-id="store.statsFunnelId" />
           <FunnelList v-else />
         </div>
@@ -15,7 +14,6 @@
       <Toolbar @close="store.closeFunnel()" />
       <div class="wpfb-workspace" data-tour="canvas">
         <div class="wpfb-editor__notices">
-          <LicenseBanner />
           <PublishNote />
         </div>
         <FunnelCanvas />
@@ -39,9 +37,10 @@ import { onMounted, ref, watch } from 'vue'
 import { useFunnelStore } from './stores/funnel'
 import { useApi } from './composables/useApi'
 import { listTourSteps, builderTourSteps } from './tours'
+import { isProBuild } from './edition'
 import Dashboard from './components/Dashboard.vue'
 import FunnelList from './components/FunnelList.vue'
-import LicenseBanner from './components/LicenseBanner.vue'
+import LicenseBanner from '../pro/builder/components/LicenseBanner.vue'
 import PublishNote from './components/PublishNote.vue'
 import RailNav from './components/RailNav.vue'
 import SetupWizard from './components/SetupWizard.vue'
@@ -53,7 +52,7 @@ import Sidebar from './components/Sidebar.vue'
 const store = useFunnelStore()
 const api = useApi()
 
-const ob = window.wpfbBuilder?.onboarding
+const ob = window.funnelnodeBuilder?.onboarding
 const wizardOpen = ref(!!ob?.canManage && (!ob?.wizardDone || !!ob?.forceWizard))
 const tourListDone = ref(ob?.tourListDone !== false)
 const tourBuilderDone = ref(ob?.tourBuilderDone !== false)
@@ -118,8 +117,8 @@ watch(
 onMounted(async () => {
   await store.fetchFunnels()
 
-  if (window.wpfbBuilder.funnelId > 0) {
-    await store.openFunnel(window.wpfbBuilder.funnelId)
+  if (window.funnelnodeBuilder.funnelId > 0) {
+    await store.openFunnel(window.funnelnodeBuilder.funnelId)
   }
 
   if (!wizardOpen.value) {

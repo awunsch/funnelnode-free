@@ -38,7 +38,7 @@ function registerUi(app: ReturnType<typeof createApp>): void {
   app.component('FbBadge', FbBadge)
 }
 
-const el = document.getElementById('wpfb-builder')
+const el = document.getElementById('funnelnode-builder')
 
 if (el) {
   const app = createApp(App)
@@ -47,7 +47,7 @@ if (el) {
   app.mount(el)
 }
 
-const settingsEl = document.getElementById('wpfb-settings')
+const settingsEl = document.getElementById('funnelnode-settings')
 
 if (settingsEl) {
   const app = createApp(GlobalSettings)

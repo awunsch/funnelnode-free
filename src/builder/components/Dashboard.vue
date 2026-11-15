@@ -15,10 +15,7 @@
       <a class="fb-btn-link" :href="submissionsUrl">
         <i class="ti ti-inbox" aria-hidden="true"></i>{{ t('stats_view_submissions') }}
       </a>
-      <a v-if="isPro" class="fb-btn-link" :href="csvUrl">
-        <i class="ti ti-download" aria-hidden="true"></i>{{ t('stats_csv') }}
-      </a>
-      <a v-else class="fb-btn-link" :href="isProBuild ? manageUrl : upgradeUrl" target="_blank" rel="noopener">
+      <a class="fb-btn-link" :href="isProBuild ? manageUrl : upgradeUrl" target="_blank" rel="noopener">
         <i class="ti ti-download" aria-hidden="true"></i>{{ t('stats_csv') }} <FbProBadge />
       </a>
       <FbButton variant="primary" size="sm" icon="ti-pencil" @click="openBuilder">
@@ -79,69 +76,8 @@
 
       <p v-if="isEmpty" class="fb-funnel-cards__empty">{{ t('stats_empty') }}</p>
 
-      <ProTeaser v-else-if="!isPro" class="dash__pro" :feature="t('stats_dropoff_title')" />
+      <ProTeaser v-else class="dash__pro" :feature="t('stats_dropoff_title')" />
 
-      <template v-else>
-        <h3 v-if="stats.distributions.length" class="dash__section">{{ t('stats_answers_title') }}</h3>
-        <div v-if="stats.distributions.length" class="dash__grid2">
-          <div v-for="dist in stats.distributions" :key="dist.step_id" class="dash__card">
-            <span class="dash__card-title">„{{ dist.label }}“</span>
-            <div v-for="bar in dist.options" :key="bar.label" class="dash__bar-row">
-              <span class="dash__bar-label">{{ bar.label }}</span>
-              <div class="dash__bar-track">
-                <div class="dash__bar-fill" :style="{ width: bar.pct + '%' }"></div>
-              </div>
-              <span class="dash__bar-stat">{{ formatNumber(bar.n) }} · {{ bar.pct }} %</span>
-            </div>
-          </div>
-        </div>
-
-        <h3 v-if="stats.abtests.length" class="dash__section">{{ t('stats_abtest_title') }}</h3>
-        <div v-if="stats.abtests.length" class="dash__grid2">
-          <div v-for="ab in stats.abtests" :key="ab.node_id" class="dash__card">
-            <span class="dash__card-title">
-              <i class="ti ti-arrows-split-2" aria-hidden="true"></i> „{{ ab.label }}“
-            </span>
-            <div v-for="v in ab.variants" :key="v.id" class="dash__ab-row">
-              <span class="dash__bar-label" :title="v.label">{{ v.label }}</span>
-              <div class="dash__bar-track">
-                <div
-                  class="dash__bar-fill dash__bar-fill--ab"
-                  :class="{ 'is-winner': isAbWinner(ab, v) }"
-                  :style="{ width: abBarWidth(ab, v) + '%' }"
-                ></div>
-              </div>
-              <span class="dash__bar-stat">
-                {{ v.rate.toLocaleString(locale) }} %
-                <span class="dash__ab-sub">{{ tf('stats_ab_counts', v.leads, v.completed) }}</span>
-              </span>
-              <button
-                v-if="!adopted[ab.node_id]"
-                type="button"
-                class="dash__ab-adopt"
-                :title="t('ab_adopt_button')"
-                :aria-label="t('ab_adopt_button')"
-                @click="adoptWinner(ab, v)"
-              >
-                <i class="ti ti-trophy" aria-hidden="true"></i>
-              </button>
-            </div>
-            <span v-if="adopted[ab.node_id]" class="dash__card-note dash__card-note--adopted">
-              <i class="ti ti-circle-check" aria-hidden="true"></i>
-              {{ tf('ab_adopted_note', adopted[ab.node_id]) }}
-            </span>
-            <span class="dash__card-note">{{ t('stats_ab_hint') }}</span>
-          </div>
-        </div>
-
-        <h3 class="dash__section">{{ t('stats_dropoff_title') }}</h3>
-        <div class="dash__card">
-          <DropoffFunnel v-if="DropoffFunnel" :steps="stats.dropoff" />
-          <span v-if="worstStep" class="dash__card-note">
-            {{ tf('stats_dropoff_hint', worstStep.label, worstStep.dropoff) }}
-          </span>
-        </div>
-      </template>
     </template>
   </div>
 </template>
@@ -151,11 +87,12 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useFunnelStore } from '../stores/funnel'
 import { useApi } from '../composables/useApi'
 import { t, tf, locale } from '../i18n'
-import type { AbTestStats, AbTestVariantStats, FunnelStats, StatsKpi } from '../types'
+import type { FunnelStats, StatsKpi } from '../types'
 import KpiCard from './dashboard/KpiCard.vue'
 import { defineAsyncComponent } from 'vue'
 import { isPro, isProBuild, upgradeUrl, manageUrl } from '../edition'
 import ProTeaser from './ProTeaser.vue'
+import { useDashboardPro } from '../../pro/builder/composables/useDashboardPro'
 import FbProBadge from './ui/FbProBadge.vue'
 
 const DropoffFunnel = __FB_PRO__ ? defineAsyncComponent(() => import('../../pro/builder/components/dashboard/DropoffFunnel.vue')) : null
@@ -171,8 +108,7 @@ const error = ref('')
 
 const funnel = computed(() => store.funnels.find((f) => f.id === props.funnelId) ?? null)
 
-const csvUrl = api.exportCsvUrl(props.funnelId)
-const submissionsUrl = `${window.wpfbBuilder?.nav?.submissions ?? '#'}&funnel=${props.funnelId}`
+const submissionsUrl = `${window.funnelnodeBuilder?.nav?.submissions ?? '#'}&funnel=${props.funnelId}`
 
 const rangePreset = ref('30d')
 const customFrom = ref('')
@@ -334,37 +270,7 @@ const worstStep = computed(() => {
   return candidates.reduce((a, b) => (b.dropoff > a.dropoff ? b : a))
 })
 
-function abBarWidth(ab: AbTestStats, v: AbTestVariantStats): number {
-  const maxRate = Math.max(...ab.variants.map((x) => x.rate), 1)
-  return (v.rate / maxRate) * 100
-}
-
-function isAbWinner(ab: AbTestStats, v: AbTestVariantStats): boolean {
-  const best = Math.max(...ab.variants.map((x) => x.rate))
-  return v.completed > 0 && v.rate === best
-}
-
-const adopted = ref<Record<string, string>>({})
-
-async function adoptWinner(ab: AbTestStats, v: AbTestVariantStats): Promise<void> {
-  if (!__FB_PRO__) {
-    return
-  }
-  let message = tf('ab_adopt_confirm', v.label)
-  if (ab.variants.some((x) => x.leads < 30)) {
-    message += '\n\n' + t('ab_adopt_low_sample')
-  }
-  if (!window.confirm(message)) {
-    return
-  }
-  try {
-    await api.adoptWinner(props.funnelId, ab.node_id, v.id)
-    adopted.value[ab.node_id] = v.label
-    await store.fetchFunnels()
-  } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
-  }
-}
+const pro = (__FB_PRO__ ? useDashboardPro(props.funnelId, error) : null)!
 </script>
 
 <style scoped>

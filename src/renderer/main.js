@@ -14,7 +14,7 @@ import './global.css'
 
 function mountFunnel(container) {
   const id = Number(container.dataset.funnel)
-  const config = window.wpfbFunnels?.[id]
+  const config = window.funnelnodeFunnels?.[id] ?? (__FB_PRO__ ? window.wpfbFunnels?.[id] : undefined)
   if (!config || container.dataset.wpfbMounted) {
     return
   }

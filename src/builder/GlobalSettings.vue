@@ -1,5 +1,5 @@
 <template>
-  <div class="wpfb-settings">
+  <div class="funnelnode-settings">
     <div class="gs-shell">
       <RailNav active="settings" />
       <div class="gs-main">
@@ -19,7 +19,6 @@
       </header>
 
       <div class="gs-body">
-        <LicenseBanner class="gs-license" />
         <div v-if="!loaded" class="gs-loading">{{ t('loading') }}</div>
 
         <div v-else class="gs-layout">
@@ -36,7 +35,7 @@
         >
           <span class="gs-nav__icon"><i :class="['ti', tab.icon]" aria-hidden="true"></i></span>
           {{ tab.label }}
-          <FbProBadge v-if="tab.pro && !isPro" class="gs-nav__pro" />
+          <FbProBadge v-if="tab.pro" class="gs-nav__pro" />
         </button>
       </nav>
 
@@ -57,57 +56,7 @@
 
         <hr />
         <h2>{{ t('transport_label') }}</h2>
-<template v-if="isPro">
-        <FbSegmented
-          v-model="settings.email.transport"
-          :options="[
-            { label: t('transport_wp'), value: 'wp_mail' },
-            { label: t('transport_smtp'), value: 'smtp' },
-          ]"
-          :aria-label="t('transport_label')"
-        />
-        <p v-if="settings.email.transport === 'wp_mail'" class="hint">{{ t('transport_wp_hint') }}</p>
-
-        <template v-if="settings.email.transport === 'smtp'">
-          <div class="field">
-            <label>{{ t('smtp_preset') }}</label>
-            <FbSelect :model-value="settings.email.smtp.preset || 'custom'" :options="presetOptions" @update:model-value="applyPreset" />
-          </div>
-          <p v-if="presetHint" class="hint">{{ presetHint }}</p>
-
-          <div class="gs-grid">
-            <div class="field gs-span2">
-              <label>{{ t('smtp_host') }}</label>
-              <FbInput v-model="settings.email.smtp.host" placeholder="smtp.example.com" />
-            </div>
-            <div class="field">
-              <label>{{ t('smtp_port') }}</label>
-              <FbNumber v-model="settings.email.smtp.port" :min="1" :max="65535" />
-            </div>
-            <div class="field">
-              <label>{{ t('smtp_encryption') }}</label>
-              <FbSelect
-                v-model="settings.email.smtp.encryption"
-                :options="[
-                  { label: 'TLS (STARTTLS)', value: 'tls' },
-                  { label: 'SSL', value: 'ssl' },
-                  { label: t('enc_none'), value: 'none' },
-                ]"
-              />
-            </div>
-            <div class="field">
-              <label>{{ t('smtp_username') }}</label>
-              <FbInput v-model="settings.email.smtp.username" autocomplete="off" />
-            </div>
-            <div class="field">
-              <label>{{ t('smtp_password') }}</label>
-              <FbInput v-model="settings.email.smtp.password" type="password" autocomplete="new-password" />
-            </div>
-          </div>
-          <p class="hint gs-important">{{ t('smtp_sender_hint') }}</p>
-        </template>
-        </template>
-        <ProTeaser v-else compact :feature="t('transport_smtp')" />
+        <ProTeaser compact :feature="t('transport_smtp')" />
 
         <div class="gs-testrow">
           <FbInput v-model="testRecipient" type="email" :placeholder="t('test_recipient_placeholder')" class="gs-testinput" />
@@ -148,115 +97,7 @@
       </section>
 
       <section v-show="active === 'mail_template'" class="gs-section">
-        <ProTeaser v-if="!isPro" :feature="t('tab_mail_template')" />
-        <div v-else class="gs-tpl">
-          <div class="gs-tpl__controls">
-            <h2>{{ t('tpl_colors') }}</h2>
-            <div class="gs-grid">
-              <div v-for="color in colorFields" :key="color.key" class="field">
-                <label>{{ color.label }}</label>
-                <div class="gs-colorrow">
-                  <input
-                    type="color"
-                    class="gs-color"
-                    :value="settings.email_template[color.key] || color.fallback"
-                    :aria-label="color.label"
-                    @input="setTemplateColor(color.key, $event)"
-                  />
-                  <FbInput v-model="settings.email_template[color.key]" :placeholder="color.fallback" />
-                </div>
-              </div>
-            </div>
-            <p class="hint">{{ t('tpl_accent_hint') }}</p>
-
-            <hr />
-            <h2>{{ t('tpl_typography') }}</h2>
-            <div class="field">
-              <label>{{ t('tpl_font') }}</label>
-              <FbSelect v-model="settings.email_template.font" :options="fontOptions" />
-              <p class="hint">{{ t('tpl_font_hint') }}</p>
-            </div>
-            <div class="gs-grid">
-              <div class="field">
-                <label>{{ t('tpl_font_size') }}</label>
-                <FbNumber v-model="settings.email_template.font_size" :min="12" :max="20" />
-              </div>
-              <div class="field">
-                <label>{{ t('tpl_heading_size') }}</label>
-                <FbNumber v-model="settings.email_template.heading_size" :min="14" :max="32" />
-              </div>
-            </div>
-
-            <hr />
-            <h2>{{ t('tpl_logo_section') }}</h2>
-            <div class="gs-grid">
-              <div class="field">
-                <label>{{ t('tpl_logo_position') }}</label>
-                <FbSegmented
-                  v-model="settings.email_template.logo_position"
-                  :options="[
-                    { label: t('pos_left'), value: 'left' },
-                    { label: t('pos_center'), value: 'center' },
-                  ]"
-                  :aria-label="t('tpl_logo_position')"
-                />
-              </div>
-              <div class="field">
-                <label>{{ t('tpl_logo_height') }}</label>
-                <FbNumber v-model="settings.email_template.logo_height" :min="20" :max="120" />
-              </div>
-            </div>
-            <p class="hint">{{ t('tpl_logo_hint') }}</p>
-
-            <div class="gs-grid">
-              <div class="field">
-                <label>{{ t('tpl_radius') }}</label>
-                <FbNumber v-model="settings.email_template.radius" :min="0" :max="28" />
-              </div>
-              <div class="field">
-                <label>{{ t('tpl_shadow') }}</label>
-                <FbSelect
-                  v-model="settings.email_template.shadow"
-                  :options="[
-                    { label: t('shadow_none'), value: 'none' },
-                    { label: t('shadow_soft'), value: 'soft' },
-                    { label: t('shadow_strong'), value: 'strong' },
-                  ]"
-                />
-              </div>
-            </div>
-            <p class="hint">{{ t('tpl_shadow_hint') }}</p>
-
-            <hr />
-            <h2>{{ t('tpl_footer') }}</h2>
-            <div class="field">
-              <label>{{ t('tpl_footer_columns') }}</label>
-              <FbSegmented
-                :model-value="Number(settings.email_template.footer_columns) === 2 ? '2' : '1'"
-                :options="[
-                  { label: t('tpl_one_column'), value: '1' },
-                  { label: t('tpl_two_columns'), value: '2' },
-                ]"
-                :aria-label="t('tpl_footer_columns')"
-                @update:model-value="(v) => (settings.email_template.footer_columns = Number(v))"
-              />
-            </div>
-            <div class="field">
-              <label>{{ Number(settings.email_template.footer_columns) === 2 ? t('tpl_footer_left') : t('tpl_footer_content') }}</label>
-              <FbTokenText key="tpl-footer-left" v-model="settings.email_template.footer_left" multiline />
-            </div>
-            <div v-if="Number(settings.email_template.footer_columns) === 2" class="field">
-              <label>{{ t('tpl_footer_right') }}</label>
-              <FbTokenText key="tpl-footer-right" v-model="settings.email_template.footer_right" multiline />
-            </div>
-            <p class="hint">{{ t('tpl_footer_hint') }}</p>
-          </div>
-
-          <div class="gs-tpl__preview">
-            <h2>{{ t('tpl_preview') }}</h2>
-            <iframe :srcdoc="previewHtml" class="gs-tpl__frame" :title="t('tpl_preview')"></iframe>
-          </div>
-        </div>
+        <ProTeaser :feature="t('tab_mail_template')" />
       </section>
 
       <section v-show="active === 'recipients'" class="gs-section">
@@ -294,59 +135,11 @@
           <label>{{ t('min_seconds_label') }}</label>
           <FbNumber v-model="settings.spam.min_completion_seconds" :min="0" />
         </div>
-        <ProTeaser v-if="!isPro" compact :feature="t('turnstile_funnel_label')" />
-        <div v-if="isPro" class="gs-grid">
-          <div class="field">
-            <label>{{ t('turnstile_site_label') }}</label>
-            <FbInput v-model="settings.spam.turnstile_site_key" autocomplete="off" />
-          </div>
-          <div class="field">
-            <label>{{ t('turnstile_secret_label') }}</label>
-            <FbInput v-model="settings.spam.turnstile_secret" type="password" autocomplete="new-password" />
-          </div>
-        </div>
-        <p v-if="isPro" class="hint">{{ t('turnstile_hint') }}</p>
+        <ProTeaser compact :feature="t('turnstile_funnel_label')" />
       </section>
 
       <section v-show="active === 'tracking'" class="gs-section">
-        <ProTeaser v-if="!isPro" :feature="t('tab_tracking')" />
-        <template v-else>
-        <h2>{{ t('tracking_events_title') }}</h2>
-        <FbToggle
-          v-model="settings.tracking.events_enabled"
-          :label="t('tracking_enable_label')"
-          :description="t('tracking_enable_hint')"
-        />
-        <p class="hint">{{ t('tracking_dsgvo_hint') }}</p>
-
-        <template v-if="settings.tracking.events_enabled">
-          <hr />
-          <h2>{{ t('tracking_bridges_title') }}</h2>
-          <p class="hint">{{ t('tracking_bridges_hint') }}</p>
-          <FbToggle
-            v-model="settings.tracking.bridge_meta"
-            :label="t('bridge_meta_label')"
-            :description="t('bridge_meta_hint')"
-          />
-          <FbToggle
-            v-if="settings.tracking.bridge_meta"
-            v-model="settings.tracking.meta_view_content"
-            :label="t('meta_view_content_label')"
-            :description="t('meta_view_content_hint')"
-          />
-          <FbToggle
-            v-model="settings.tracking.bridge_ga4"
-            :label="t('bridge_ga4_label')"
-            :description="t('bridge_ga4_hint')"
-          />
-
-          <hr />
-          <p class="hint">
-            <i class="ti ti-eye" aria-hidden="true"></i>
-            {{ t('tracking_debug_hint') }}
-          </p>
-        </template>
-        </template>
+        <ProTeaser :feature="t('tab_tracking')" />
       </section>
 
       <section v-show="active === 'branding'" class="gs-section">
@@ -519,10 +312,11 @@ import { useApi } from './composables/useApi'
 import { contrastRatio, isDark, mixHex } from './composables/useContrast'
 import { t, tf } from './i18n'
 import ImagePicker from './components/ImagePicker.vue'
-import LicenseBanner from './components/LicenseBanner.vue'
+import LicenseBanner from '../pro/builder/components/LicenseBanner.vue'
 import ProTeaser from './components/ProTeaser.vue'
 import FbProBadge from './components/ui/FbProBadge.vue'
-import { isPro } from './edition'
+import { isPro, isProBuild } from './edition'
+import { useMailSettings } from '../pro/builder/settings/useMailSettings'
 import RailNav from './components/RailNav.vue'
 import FbColorControl from './components/ui/FbColorControl.vue'
 import FbSlider from './components/ui/FbSlider.vue'
@@ -659,8 +453,8 @@ const resettingTours = ref(false)
 const toursReset = ref(false)
 
 function rerunWizard(): void {
-  const base = window.wpfbBuilder?.nav?.funnels || '#'
-  window.location.href = `${base}&wpfb_wizard=1`
+  const base = window.funnelnodeBuilder?.nav?.funnels || '#'
+  window.location.href = `${base}&funnelnode_wizard=1`
 }
 
 async function rerunTours(): Promise<void> {
@@ -686,33 +480,7 @@ const tabs = [
   { id: 'advanced', label: t('tab_advanced'), icon: 'ti-settings', pro: false },
 ]
 
-const PRESETS: Record<string, { label: string; host: string; port: number; encryption: string; hint: string }> = {
-  gmail:    { label: 'Gmail / Google Workspace', host: 'smtp.gmail.com', port: 587, encryption: 'tls', hint: t('hint_gmail') },
-  outlook:  { label: 'Outlook / Microsoft 365', host: 'smtp.office365.com', port: 587, encryption: 'tls', hint: t('hint_outlook') },
-  sendgrid: { label: 'SendGrid', host: 'smtp.sendgrid.net', port: 587, encryption: 'tls', hint: t('hint_sendgrid') },
-  mailgun:  { label: 'Mailgun', host: 'smtp.mailgun.org', port: 587, encryption: 'tls', hint: t('hint_mailgun') },
-  brevo:    { label: 'Brevo (Sendinblue)', host: 'smtp-relay.brevo.com', port: 587, encryption: 'tls', hint: t('hint_brevo') },
-  postmark: { label: 'Postmark', host: 'smtp.postmarkapp.com', port: 587, encryption: 'tls', hint: t('hint_postmark') },
-  ses:      { label: 'Amazon SES', host: 'email-smtp.eu-central-1.amazonaws.com', port: 587, encryption: 'tls', hint: t('hint_ses') },
-}
-
-const presetOptions = [
-  { label: t('preset_custom'), value: 'custom' },
-  ...Object.entries(PRESETS).map(([value, preset]) => ({ label: preset.label, value })),
-]
-
-const presetHint = computed(() => PRESETS[settings.email?.smtp?.preset]?.hint ?? '')
-
-function applyPreset(preset: string): void {
-  const smtp = settings.email.smtp
-  smtp.preset = preset === 'custom' ? '' : preset
-  const data = PRESETS[preset]
-  if (data) {
-    smtp.host = data.host
-    smtp.port = data.port
-    smtp.encryption = data.encryption
-  }
-}
+const mailPro = (__FB_PRO__ ? useMailSettings(settings, branding) : null)!
 
 onMounted(async () => {
   const [loadedSettings, loadedBranding, log] = await Promise.all([
@@ -766,88 +534,10 @@ function formatDate(value: string): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
 }
 
-const colorFields = [
-  { key: 'bg_color', label: t('tpl_bg'), fallback: '#f4f5fa' },
-  { key: 'card_color', label: t('tpl_card'), fallback: '#ffffff' },
-  { key: 'accent_color', label: t('tpl_accent'), fallback: '#6366f1' },
-  { key: 'text_color', label: t('tpl_text'), fallback: '#374151' },
-]
-
-const fontOptions = [
-  { label: t('font_sans'), value: 'sans' },
-  { label: t('font_geometric'), value: 'geometric' },
-  { label: t('font_serif'), value: 'serif' },
-  { label: t('font_system'), value: 'system' },
-]
-
-const FONT_STACKS: Record<string, string> = {
-  sans: 'Helvetica, Arial, sans-serif',
-  geometric: 'Verdana, Tahoma, sans-serif',
-  serif: "Georgia, 'Times New Roman', serif",
-  system: "-apple-system, 'Segoe UI', Roboto, sans-serif",
-}
-
-function setTemplateColor(key: string, event: Event): void {
-  settings.email_template[key] = (event.target as HTMLInputElement).value
-}
-
-const previewHtml = computed(() => {
-  const tpl = settings.email_template ?? {}
-  const bg = tpl.bg_color || '#f4f5fa'
-  const card = tpl.card_color || '#ffffff'
-  const text = tpl.text_color || '#374151'
-  const accent = tpl.accent_color || branding.primary_color || '#6366f1'
-  const font = FONT_STACKS[tpl.font] ?? FONT_STACKS.sans
-  const size = Number(tpl.font_size) || 15
-  const hsize = Number(tpl.heading_size) || 20
-  const radius = Number(tpl.radius ?? 12)
-  const align = tpl.logo_position === 'center' ? 'center' : 'left'
-  const shadows: Record<string, string> = {
-    none: '',
-    soft: 'box-shadow:0 4px 16px rgba(15,23,42,0.08);',
-    strong: 'box-shadow:0 12px 32px rgba(15,23,42,0.16);',
-  }
-  const shadow = shadows[tpl.shadow] ?? shadows.soft
-  const lheight = Number(tpl.logo_height) || 40
-  const site = document.title || 'WordPress'
-
-  const header = branding.logo_url
-    ? `<img src="${branding.logo_url}" alt="" style="max-height:${lheight}px;width:auto;" />`
-    : `<span style="font-size:16px;font-weight:700;color:#111827;">${site}</span>`
-
-  const linkify = (html: string) =>
-    html.replace(/<a /g, `<a style="color:${accent};" `).replace(/\n/g, '<br>')
-
-  const footerStyle = `font-family:${font};font-size:12px;line-height:1.6;color:#9ca3af;vertical-align:top;`
-  const left = (tpl.footer_left || '').trim()
-  const right = (tpl.footer_right || '').trim()
-  let footer = `<span style="${footerStyle}">${site}</span>`
-  if (left || right) {
-    footer =
-      Number(tpl.footer_columns) === 2 && right
-        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-             <td width="50%" style="${footerStyle}padding-right:12px;">${linkify(left)}</td>
-             <td width="50%" style="${footerStyle}padding-left:12px;" align="right">${linkify(right)}</td>
-           </tr></table>`
-        : `<div style="${footerStyle}">${linkify(left)}</div>`
-  }
-
-  return `<!DOCTYPE html><html><body style="margin:0;padding:0;background-color:${bg};">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${bg};padding:24px 12px;">
-    <tr><td align="center">
-    <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
-      <tr><td align="${align}" style="padding:0 8px 16px;">${header}</td></tr>
-      <tr><td style="background-color:${card};border-radius:${radius}px;padding:32px;font-family:${font};font-size:${size}px;line-height:1.6;color:${text};${shadow}">
-        <h1 style="margin:0 0 16px;font-size:${hsize}px;line-height:1.3;color:#111827;">${t('tpl_preview_heading')}</h1>
-        ${linkify(t('tpl_preview_body'))}
-      </td></tr>
-      <tr><td style="padding:16px 8px;">${footer}</td></tr>
-    </table></td></tr></table></body></html>`
-})
 </script>
 
 <style scoped>
-.wpfb-settings {
+.funnelnode-settings {
   font-family: var(--fb-font-ui);
   color: var(--fb-ink);
 }

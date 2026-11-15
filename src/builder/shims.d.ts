@@ -4,7 +4,7 @@ declare module '*.vue' {
   export default component
 }
 
-interface WpfbBuilderConfig {
+interface FunnelNodeBuilderConfig {
   nonce: string
   apiBase: string
   restRoot: string
@@ -47,9 +47,9 @@ interface WpfbBuilderConfig {
   edition?: {
     pro: boolean
     proBuild: boolean
-    licenseActive: boolean
-    grace: boolean
-    graceDaysLeft: number
+    licenseActive?: boolean
+    grace?: boolean
+    graceDaysLeft?: number
     manageUrl: string
     upgradeUrl: string
   }
@@ -63,7 +63,7 @@ interface WpfbBuilderConfig {
 }
 
 interface Window {
-  wpfbBuilder: WpfbBuilderConfig
+  funnelnodeBuilder: FunnelNodeBuilderConfig
 }
 
 declare const __FB_PRO__: boolean

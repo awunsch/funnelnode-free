@@ -119,7 +119,7 @@ import ImagePicker from './ImagePicker.vue'
 const emit = defineEmits<{ close: [action?: 'tour' | 'create'] }>()
 
 const api = useApi()
-const brandLogo = window.wpfbBuilder?.brandLogo || ''
+const brandLogo = window.funnelnodeBuilder?.brandLogo || ''
 
 const screen = ref(0)
 const saving = ref(false)

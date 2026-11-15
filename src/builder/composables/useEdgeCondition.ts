@@ -26,21 +26,3 @@ export function edgeConditionType(
   }
   return null
 }
-
-export function defaultConditionFor(
-  sourceNode: any,
-  type: EdgeConditionType
-): Record<string, unknown> {
-  if (type === 'calc') {
-    const key = sourceNode?.data?.config?.result_key || 'result'
-    return { field: `calc.${key}`, operator: 'greater_than', value: 0 }
-  }
-  if (type === 'choice') {
-    const first = sourceNode?.data?.config?.options?.[0]?.id ?? ''
-    return { field: sourceNode?.id, operator: 'contains', value: first }
-  }
-  if (type === 'input-number') {
-    return { field: sourceNode?.id, operator: 'greater_than', value: 0 }
-  }
-  return { field: sourceNode?.id, operator: 'equals', value: '' }
-}

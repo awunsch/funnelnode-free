@@ -20,26 +20,6 @@
     </div>
   </template>
 
-  <template v-else-if="block.type === 'stat'">
-    <div class="field">
-      <label>{{ t('block_value') }}</label>
-      <FbTokenText v-model="block.value" :tokens="tokens" />
-      <p class="hint">{{ t('block_value_hint') }}</p>
-    </div>
-    <div class="field">
-      <label>{{ t('block_sublabel') }}</label>
-      <FbTokenText v-model="block.label" :tokens="tokens" />
-    </div>
-    <div class="field">
-      <label>{{ t('block_caption') }}</label>
-      <FbTokenText v-model="block.caption" :tokens="tokens" />
-    </div>
-    <div class="field">
-      <label>{{ t('block_icon') }}</label>
-      <FbIconPicker v-model="block.icon" />
-    </div>
-  </template>
-
   <template v-else-if="block.type === 'iconlist'">
     <div class="list-head">
       <span>{{ t('block_iconlist') }}</span>
@@ -96,49 +76,6 @@
     <FbToggle :model-value="block.full_width === true" :label="t('block_full_width')" @update:model-value="(v) => (block.full_width = v)" />
   </template>
 
-  <template v-else-if="block.type === 'quote'">
-    <div class="field">
-      <FbTokenText v-model="block.text" :tokens="tokens" multiline />
-    </div>
-    <div class="field">
-      <label>{{ t('block_author') }}</label>
-      <FbInput v-model="block.author" />
-    </div>
-    <div class="field">
-      <label>{{ t('block_role') }}</label>
-      <FbInput v-model="block.role" />
-    </div>
-    <div class="field">
-      <label>{{ t('block_avatar') }}</label>
-      <ImagePicker v-model="block.avatar_url" :title="t('block_avatar')" fit="cover" />
-    </div>
-    <div class="field">
-      <FbSlider
-        :model-value="rating"
-        :min="0"
-        :max="5"
-        :step="1"
-        :label="t('block_rating')"
-        unit=" / 5"
-        @update:model-value="(v) => (block.rating = v)"
-      />
-      <p v-if="rating === 0" class="hint">{{ t('block_rating_off') }}</p>
-    </div>
-  </template>
-
-  <template v-else-if="block.type === 'logos'">
-    <div class="field">
-      <label>{{ t('block_logo_headline') }}</label>
-      <FbInput v-model="block.headline" />
-    </div>
-    <ImageListEditor :items="items" />
-    <div class="field">
-      <label>{{ t('block_logo_style') }}</label>
-      <FbSegmented :model-value="block.style || 'gray'" :options="logoStyleOptions" @update:model-value="(v) => (block.style = v)" />
-    </div>
-    <FbToggle :model-value="block.slider === true" :label="t('block_logo_slider')" :description="t('block_logo_slider_hint')" @update:model-value="(v) => (block.slider = v)" />
-  </template>
-
   <template v-else-if="block.type === 'image'">
     <ImagePicker v-model="block.url" :title="t('block_image')" />
     <div class="field">
@@ -178,6 +115,7 @@
 </template>
 
 <script setup lang="ts">
+import { isPro } from '../../edition'
 import { computed } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import FbInput from '../ui/FbInput.vue'

@@ -31,14 +31,6 @@
           <i class="ti ti-plus" aria-hidden="true"></i>{{ t('insert_step') }}
         </button>
         <button
-          v-if="canAddCondition"
-          type="button"
-          class="fb-edge-action fb-edge-action--add"
-          @click="addCondition"
-        >
-          <i class="ti ti-plus" aria-hidden="true"></i>{{ t('condition') }}
-        </button>
-        <button
           type="button"
           class="fb-edge-action fb-edge-action--delete"
           @click="deleteEdge"
@@ -54,7 +46,8 @@
 import { computed } from 'vue'
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, useVueFlow, type Position } from '@vue-flow/core'
 import { useUiStore } from '../../stores/ui'
-import { edgeConditionType, defaultConditionFor } from '../../composables/useEdgeCondition'
+import { edgeConditionType } from '../../composables/useEdgeCondition'
+import { defaultConditionFor } from '../../../pro/builder/composables/useEdgeConditionEditor'
 import { t } from '../../i18n'
 import { isPro } from '../../edition'
 

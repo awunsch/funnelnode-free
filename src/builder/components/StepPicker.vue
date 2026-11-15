@@ -12,7 +12,7 @@
       v-for="type in types"
       :key="type"
       class="fb-add__item"
-      :class="{ 'is-pro-locked': locked(type) }"
+      :class="{ 'is-pro-only': locked(type) }"
       role="menuitem"
       @click="pick(type)"
     >

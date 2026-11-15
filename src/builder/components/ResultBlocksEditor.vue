@@ -36,7 +36,7 @@
 
       <div v-if="openId === block.id" class="block-card__body">
         <ProTeaser
-          v-if="!isPro && PRO_BLOCK_TYPES.has(block.type)"
+          v-if="PRO_BLOCK_TYPES.has(block.type)"
           compact
           :feature="BLOCK_LABELS[block.type] || block.type"
           :text="t('pro_inactive_field')"

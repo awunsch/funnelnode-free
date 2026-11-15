@@ -59,7 +59,7 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 const device = ref<'desktop' | 'mobile'>('desktop')
 const reloadKey = ref(0)
 
-const src = computed(() => `${window.wpfbBuilder?.previewUrl ?? ''}${props.funnelId}`)
+const src = computed(() => `${window.funnelnodeBuilder?.previewUrl ?? ''}${props.funnelId}`)
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') {

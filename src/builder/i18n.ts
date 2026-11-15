@@ -1,4 +1,4 @@
-const config = window.wpfbBuilder ?? ({} as WpfbBuilderConfig)
+const config = window.funnelnodeBuilder ?? ({} as FunnelNodeBuilderConfig)
 const dict: Record<string, string> = config.i18n ?? {}
 
 export function t(key: string): string {

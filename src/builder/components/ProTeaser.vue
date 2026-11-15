@@ -2,12 +2,12 @@
   <div class="fb-pro-teaser" :class="{ 'is-compact': compact }">
     <div class="fb-pro-teaser__head">
       <FbProBadge />
-      <strong v-if="feature">{{ tf('pro_locked_title', feature) }}</strong>
+      <strong v-if="feature">{{ tf('pro_feature_title', feature) }}</strong>
     </div>
-    <p class="fb-pro-teaser__text">{{ lapsed ? t('license_inactive_notice') : (text || t('pro_locked_text')) }}</p>
-    <a class="fb-pro-teaser__cta" :href="lapsed ? manageUrl : upgradeUrl" target="_blank" rel="noopener">
+    <p class="fb-pro-teaser__text">{{ text || t('pro_feature_text') }}</p>
+    <a class="fb-pro-teaser__cta" :href="upgradeUrl" target="_blank" rel="noopener">
       <i class="ti ti-sparkles" aria-hidden="true"></i>
-      {{ lapsed ? t('license_manage') : t('pro_upgrade') }}
+      {{ t('pro_upgrade') }}
     </a>
   </div>
 </template>
@@ -22,8 +22,6 @@ withDefaults(defineProps<{ feature?: string; text?: string; compact?: boolean }>
   text: '',
   compact: false,
 })
-
-const lapsed = isProBuild
 </script>
 
 <style scoped>

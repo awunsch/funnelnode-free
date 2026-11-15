@@ -1,6 +1,20 @@
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { dirname, resolve, sep } from 'node:path'
+import { stripProSfc } from './scripts/pro-strip.mjs'
+
+function proTemplateStrip(edition: string): Plugin {
+  return {
+    name: 'fb-pro-template-strip',
+    enforce: 'pre',
+    transform(code, id) {
+      if (edition !== 'free' || !id.endsWith('.vue')) {
+        return null
+      }
+      return { code: stripProSfc(code, id), map: null }
+    },
+  }
+}
 
 function proStub(edition: string): Plugin {
   const STUB = '\0fb-pro-stub'
@@ -28,7 +42,7 @@ export default defineConfig(({ mode }) => {
   const edition = process.env.FB_EDITION === 'free' ? 'free' : 'pro'
 
   return {
-    plugins: [proStub(edition), vue()],
+    plugins: [proStub(edition), proTemplateStrip(edition), vue()],
     base: './',
     define: {
       'process.env.NODE_ENV': JSON.stringify('production'),
@@ -43,7 +57,7 @@ export default defineConfig(({ mode }) => {
         input: resolve(__dirname, entry),
         output: {
           format: 'iife',
-          name: isRenderer ? 'WpfbRenderer' : 'WpfbBuilder',
+          name: isRenderer ? 'FunnelNodeRenderer' : 'FunnelNodeBuilder',
           inlineDynamicImports: true,
           entryFileNames: `${name}.js`,
           assetFileNames: (info) => {

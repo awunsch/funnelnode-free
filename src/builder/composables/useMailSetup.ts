@@ -3,7 +3,7 @@ import { useFunnelStore } from '../stores/funnel'
 
 export function useMailSetup() {
   const store = useFunnelStore()
-  const fallback = window.wpfbBuilder?.mailFallback
+  const fallback = window.funnelnodeBuilder?.mailFallback
 
   const funnelRecipients = computed(() =>
     String((store.current?.settings as any)?.email?.admin_email ?? '').trim()

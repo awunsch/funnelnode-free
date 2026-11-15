@@ -1,6 +1,6 @@
 import type { FunnelDetail, FunnelListItem, FunnelStats, TemplateItem } from '../types'
 
-const config = window.wpfbBuilder
+const config = window.funnelnodeBuilder
 
 interface UpdatePayload {
   title?: string
@@ -33,7 +33,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
   if (!response.ok) {
     const raw = await response.text()
     let message = `Request failed (${response.status}).`
-    let code = 'wpfb_request_failed'
+    let code = 'funnelnode_request_failed'
     try {
       const parsed = JSON.parse(raw)
       if (typeof parsed?.message === 'string' && parsed.message) {
@@ -68,18 +68,22 @@ export function useApi() {
     exportFunnelUrl: (id: number) =>
       `${config.apiBase}/funnels/${id}/export-funnel?_wpnonce=${encodeURIComponent(config.nonce)}`,
 
-    adoptWinner: (id: number, testId: string, variantId: string) =>
-      request<{ ok: boolean }>(`/funnels/${id}/adopt-winner`, 'POST', {
-        test_id: testId,
-        variant_id: variantId,
-      }),
-
     getStats: (id: number, from?: string, to?: string) =>
       request<FunnelStats>(
         `/funnels/${id}/stats${from && to ? `?from=${from}&to=${to}` : ''}`
       ),
-    exportCsvUrl: (id: number) =>
-      `${config.apiBase}/funnels/${id}/export?_wpnonce=${encodeURIComponent(config.nonce)}`,
+
+    ...(__FB_PRO__
+      ? {
+          adoptWinner: (id: number, testId: string, variantId: string) =>
+            request<{ ok: boolean }>(`/funnels/${id}/adopt-winner`, 'POST', {
+              test_id: testId,
+              variant_id: variantId,
+            }),
+          exportCsvUrl: (id: number) =>
+            `${config.apiBase}/funnels/${id}/export?_wpnonce=${encodeURIComponent(config.nonce)}`,
+        }
+      : {}),
 
     getSettings: () => request<Record<string, any>>('/settings'),
     saveSettings: (payload: Record<string, unknown>) =>

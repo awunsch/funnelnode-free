@@ -3,6 +3,7 @@ import { PLACEHOLDER_RE, replacePlaceholders } from '../../shared/placeholders.j
 import { pickNextTarget, runMapping } from '../composables/useConditions'
 import { runCalculation } from '../../pro/renderer/composables/useCalculation'
 import { createTracker } from '../../pro/renderer/tracking'
+import { turnstileStore, holdForTurnstile, resetTurnstile } from '../../pro/renderer/turnstile.js'
 
 const NOOP_TRACKER = { emit() {}, getCompleteEventId: () => '' }
 import { richToHtml, escapeHtml } from '../rich'
@@ -110,22 +111,15 @@ export function createFunnelStore(config, labels) {
     finished: false,
     sessionId: makeSessionId(),
     honeypot: '',
-    turnstileToken: '',
-    _tsUsed: false,
-    _tsQueue: [],
+    ...(__FB_PRO__ ? turnstileStore(config) : {}),
     _pro: proActive,
     _freeQueue: [],
     _freeStartedAt: 0,
-    _tsReset: null,
     _metaSent: false,
     _synced: false,
     _started: false,
     _completeFired: false,
     _lastSeenSent: null,
-
-    get turnstileNeeded() {
-      return config.settings?.spam?.turnstile === true && !config.preview
-    },
 
     get currentId() {
       return this.path[this.path.length - 1] ?? null
@@ -446,13 +440,8 @@ export function createFunnelStore(config, labels) {
         }
       }
 
-      if (this.turnstileNeeded && !this._tsUsed) {
-        if (!this.turnstileToken) {
-          this._tsQueue.push(payload)
-          return
-        }
-        payload.turnstile_token = this.turnstileToken
-        this._tsUsed = true
+      if (__FB_PRO__ && holdForTurnstile(this, payload)) {
+        return
       }
 
       this._post(payload)
@@ -492,21 +481,6 @@ export function createFunnelStore(config, labels) {
       }).catch(() => {})
     },
 
-    async setTurnstileToken(token) {
-      this.turnstileToken = String(token || '')
-      if (!this.turnstileToken) {
-        return
-      }
-      const queue = this._tsQueue.splice(0)
-      for (const payload of queue) {
-        if (!this._tsUsed) {
-          payload.turnstile_token = this.turnstileToken
-          this._tsUsed = true
-        }
-        await this._post(payload)
-      }
-    },
-
     back() {
       if (this.path.length <= 1) {
         return
@@ -538,12 +512,11 @@ export function createFunnelStore(config, labels) {
       this.finished = false
       this.sessionId = makeSessionId()
       this.honeypot = ''
-      this.turnstileToken = ''
-      this._tsUsed = false
-      this._tsQueue = []
       this._freeQueue = []
       this._freeStartedAt = 0
-      this._tsReset?.()
+      if (__FB_PRO__) {
+        resetTurnstile(this)
+      }
       this._metaSent = false
       this._synced = false
       this._started = false
