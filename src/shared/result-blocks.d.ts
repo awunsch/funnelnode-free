@@ -20,9 +20,14 @@ export interface Block extends Record<string, any> {
   boxed?: BlockBox
 }
 
-export const BLOCK_TYPES: BlockType[]
-export const BLOCK_ALIGN_DEFAULTS: Record<BlockType, BlockAlign>
-export const BOXABLE: BlockType[]
+export const BLOCK_TYPES: string[]
+export const BLOCK_ALIGN_DEFAULTS: Record<string, BlockAlign>
+export const BOXABLE: string[]
+
+export function registerBlockType(
+  type: string,
+  def: { after: string; align: BlockAlign; boxable?: boolean; fullWidth?: boolean; defaults: () => Record<string, unknown> }
+): void
 
 export function supportsAlign(type: string): boolean
 export function supportsBox(type: string): boolean

@@ -54,10 +54,10 @@ import ChoiceNode from './nodes/ChoiceNode.vue'
 import InputNode from './nodes/InputNode.vue'
 import FormNode from './nodes/FormNode.vue'
 import ProcessingNode from './nodes/ProcessingNode.vue'
-import AbTestNode from './nodes/AbTestNode.vue'
+import AbTestNode from '../../pro/builder/components/nodes/AbTestNode.vue'
 import CalculationNode from '../../pro/builder/components/nodes/CalculationNode.vue'
 import MappingNode from '../../pro/builder/components/nodes/MappingNode.vue'
-import ProStepNode from './nodes/ProStepNode.vue'
+import UnsupportedStepNode from './nodes/UnsupportedStepNode.vue'
 import ResultNode from './nodes/ResultNode.vue'
 import LinkNode from './nodes/LinkNode.vue'
 import ConditionEdge from './edges/ConditionEdge.vue'
@@ -99,18 +99,28 @@ const ARROW = { type: MarkerType.ArrowClosed, width: 16, height: 16, color: '#94
 
 const zoomPct = computed(() => Math.round((viewport.value?.zoom ?? 1) * 100))
 
-const nodeTypes = {
+const BASE_NODE_TYPES: Record<string, unknown> = {
   welcome: markRaw(WelcomeNode),
   choice: markRaw(ChoiceNode),
   input: markRaw(InputNode),
   form: markRaw(FormNode),
   processing: markRaw(ProcessingNode),
-  calculation: markRaw(__FB_PRO__ ? CalculationNode : ProStepNode),
-  mapping: markRaw(__FB_PRO__ ? MappingNode : ProStepNode),
-  abtest: markRaw(AbTestNode),
+  ...(__FB_PRO__
+    ? { calculation: markRaw(CalculationNode), mapping: markRaw(MappingNode), abtest: markRaw(AbTestNode) }
+    : {}),
   result: markRaw(ResultNode),
   link: markRaw(LinkNode),
-} as any
+}
+
+const nodeTypes = computed(() => {
+  const types = { ...BASE_NODE_TYPES }
+  for (const node of getNodes.value as any[]) {
+    if (node.type && !(node.type in types)) {
+      types[node.type] = markRaw(UnsupportedStepNode)
+    }
+  }
+  return types as any
+})
 
 const edgeTypes = {
   default: markRaw(ConditionEdge),
@@ -142,6 +152,9 @@ function ensureChoiceRequiredDefault(): void {
 }
 
 function ensureUniqueCalcKeys(): void {
+  if (!__FB_PRO__) {
+    return
+  }
   const used = new Set<string>()
 
   for (const n of getNodes.value as any[]) {

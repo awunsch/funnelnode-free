@@ -35,7 +35,6 @@
         >
           <span class="gs-nav__icon"><i :class="['ti', tab.icon]" aria-hidden="true"></i></span>
           {{ tab.label }}
-          <FbProBadge v-if="tab.pro" class="gs-nav__pro" />
         </button>
       </nav>
 
@@ -53,10 +52,6 @@
           </div>
         </div>
         <p class="hint">{{ t('sender_hint') }}</p>
-
-        <hr />
-        <h2>{{ t('transport_label') }}</h2>
-        <ProTeaser compact :feature="t('transport_smtp')" />
 
         <div class="gs-testrow">
           <FbInput v-model="testRecipient" type="email" :placeholder="t('test_recipient_placeholder')" class="gs-testinput" />
@@ -96,10 +91,6 @@
         </table>
       </section>
 
-      <section v-show="active === 'mail_template'" class="gs-section">
-        <ProTeaser :feature="t('tab_mail_template')" />
-      </section>
-
       <section v-show="active === 'recipients'" class="gs-section">
         <h2>{{ t('recipients_section') }}</h2>
         <div class="field">
@@ -135,11 +126,6 @@
           <label>{{ t('min_seconds_label') }}</label>
           <FbNumber v-model="settings.spam.min_completion_seconds" :min="0" />
         </div>
-        <ProTeaser compact :feature="t('turnstile_funnel_label')" />
-      </section>
-
-      <section v-show="active === 'tracking'" class="gs-section">
-        <ProTeaser :feature="t('tab_tracking')" />
       </section>
 
       <section v-show="active === 'branding'" class="gs-section">
@@ -313,8 +299,8 @@ import { contrastRatio, isDark, mixHex } from './composables/useContrast'
 import { t, tf } from './i18n'
 import ImagePicker from './components/ImagePicker.vue'
 import LicenseBanner from '../pro/builder/components/LicenseBanner.vue'
-import ProTeaser from './components/ProTeaser.vue'
-import FbProBadge from './components/ui/FbProBadge.vue'
+import ProTeaser from '../pro/builder/components/ProTeaser.vue'
+import FbProBadge from '../pro/builder/components/ui/FbProBadge.vue'
 import { isPro, isProBuild } from './edition'
 import { useMailSettings } from '../pro/builder/settings/useMailSettings'
 import RailNav from './components/RailNav.vue'
@@ -471,14 +457,14 @@ async function rerunTours(): Promise<void> {
 }
 
 const tabs = [
-  { id: 'email', label: t('tab_email'), icon: 'ti-mail', pro: false },
-  { id: 'mail_template', label: t('tab_mail_template'), icon: 'ti-template', pro: true },
-  { id: 'recipients', label: t('tab_recipients'), icon: 'ti-users', pro: false },
-  { id: 'privacy', label: t('tab_privacy'), icon: 'ti-shield-lock', pro: false },
-  { id: 'tracking', label: t('tab_tracking'), icon: 'ti-chart-line', pro: true },
-  { id: 'branding', label: t('tab_branding'), icon: 'ti-palette', pro: false },
-  { id: 'advanced', label: t('tab_advanced'), icon: 'ti-settings', pro: false },
-]
+  { id: 'email', label: t('tab_email'), icon: 'ti-mail' },
+  ...(__FB_PRO__ ? [{ id: 'mail_template', label: t('tab_mail_template'), icon: 'ti-template', pro: true }] : []),
+  { id: 'recipients', label: t('tab_recipients'), icon: 'ti-users' },
+  { id: 'privacy', label: t('tab_privacy'), icon: 'ti-shield-lock' },
+  ...(__FB_PRO__ ? [{ id: 'tracking', label: t('tab_tracking'), icon: 'ti-chart-line', pro: true }] : []),
+  { id: 'branding', label: t('tab_branding'), icon: 'ti-palette' },
+  { id: 'advanced', label: t('tab_advanced'), icon: 'ti-settings' },
+] as Array<{ id: string; label: string; icon: string; pro?: boolean }>
 
 const mailPro = (__FB_PRO__ ? useMailSettings(settings, branding) : null)!
 

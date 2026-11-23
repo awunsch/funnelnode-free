@@ -20,7 +20,7 @@ export function useMailSetup() {
   )
 
   const confirmationEnabled = computed(
-    () => (store.current?.settings as any)?.email?.user_confirmation === true
+    () => __FB_PRO__ && (store.current?.settings as any)?.email?.user_confirmation === true
   )
 
   return { needsMailSetup, effectiveRecipients, confirmationEnabled }

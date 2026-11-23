@@ -1,32 +1,36 @@
-export const BLOCK_TYPES = [
-  'heading',
-  'text',
-  'stat',
-  'iconlist',
-  'quote',
-  'image',
-  'logos',
-  'button',
-  'divider',
-  'spacer',
-]
+export const BLOCK_TYPES = ['heading', 'text', 'iconlist', 'image', 'button', 'divider', 'spacer']
 
 export const BLOCK_ALIGN_DEFAULTS = {
   heading: 'center',
   text: 'start',
   divider: 'center',
   spacer: 'center',
-  stat: 'center',
   iconlist: 'start',
   button: 'center',
-  quote: 'start',
-  logos: 'center',
   image: 'center',
 }
 
-export const BOXABLE = ['heading', 'text', 'stat', 'iconlist', 'quote', 'image']
+export const BOXABLE = ['heading', 'text', 'iconlist', 'image']
 
-const NO_ALIGN = ['spacer', 'logos']
+const NO_ALIGN = ['spacer']
+
+const EXTRA_DEFAULTS = {}
+
+export function registerBlockType(type, def) {
+  if (BLOCK_TYPES.includes(type)) {
+    return
+  }
+  const index = BLOCK_TYPES.indexOf(def.after)
+  BLOCK_TYPES.splice(index < 0 ? BLOCK_TYPES.length : index + 1, 0, type)
+  BLOCK_ALIGN_DEFAULTS[type] = def.align
+  if (def.boxable) {
+    BOXABLE.push(type)
+  }
+  if (def.fullWidth) {
+    NO_ALIGN.push(type)
+  }
+  EXTRA_DEFAULTS[type] = def.defaults
+}
 
 export function supportsAlign(type) {
   return !NO_ALIGN.includes(type)
@@ -55,8 +59,6 @@ export function defaultBlock(type) {
       return { ...base, style: 'solid', width: 'full' }
     case 'spacer':
       return { ...base, size: 'md' }
-    case 'stat':
-      return { ...base, value: '', label: '', caption: '', icon: '' }
     case 'iconlist':
       return { ...base, columns: 1, items: [{ id: blockId('bi'), icon: 'ti-check', text: '' }] }
     case 'button':
@@ -69,14 +71,10 @@ export function defaultBlock(type) {
         variant: 'primary',
         full_width: false,
       }
-    case 'quote':
-      return { ...base, text: '', author: '', role: '', avatar_url: '', rating: 0 }
-    case 'logos':
-      return { ...base, items: [], style: 'gray', slider: false, headline: '' }
     case 'image':
       return { ...base, url: '', alt: '', caption: '', size: 'full' }
     default:
-      return base
+      return EXTRA_DEFAULTS[type] ? { ...base, ...EXTRA_DEFAULTS[type]() } : base
   }
 }
 
@@ -222,7 +220,7 @@ export function resultNodeSummary(cfg) {
     return stripTags(heading.text)
   }
   const lead = blocks.find(
-    (b) => (b?.type === 'text' || b?.type === 'stat') && String(b.text ?? b.value ?? '').trim()
+    (b) => (b?.type === 'text' || typeof b?.value === 'string') && String(b.text ?? b.value ?? '').trim()
   )
   if (lead) {
     return stripTags(lead.text ?? lead.value)

@@ -1,6 +1,7 @@
 import { reactive } from 'vue'
 import { PLACEHOLDER_RE, replacePlaceholders } from '../../shared/placeholders.js'
 import { pickNextTarget, runMapping } from '../composables/useConditions'
+import { proLogicState } from '../../pro/renderer/logicState.js'
 import { runCalculation } from '../../pro/renderer/composables/useCalculation'
 import { createTracker } from '../../pro/renderer/tracking'
 import { turnstileStore, holdForTurnstile, resetTurnstile } from '../../pro/renderer/turnstile.js'
@@ -9,18 +10,18 @@ const NOOP_TRACKER = { emit() {}, getCompleteEventId: () => '' }
 import { richToHtml, escapeHtml } from '../rich'
 import { progressDisplay as resolveProgress } from '../../shared/progress.js'
 
-const AUTO_TYPES = ['calculation', 'abtest', 'mapping']
+const VISIBLE_TYPES = ['welcome', 'choice', 'input', 'form', 'processing', 'result', 'link']
+
+const isAutoStep = (type) => !VISIBLE_TYPES.includes(type)
 
 const DATA_TYPES = ['choice', 'input', 'form']
 
 const PROGRESS_TYPES = DATA_TYPES
 
 function makeSessionId() {
-  let random = ''
-  while (random.length < 20) {
-    random += Math.random().toString(36).slice(2)
-  }
-  return `wpfb_${random.slice(0, 20)}`
+  const bytes = new Uint8Array(16)
+  globalThis.crypto.getRandomValues(bytes)
+  return `funnelnode_${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`
 }
 
 function serializeAnswer(value) {
@@ -65,7 +66,7 @@ function trackView(config, tracker) {
   if (!config.apiBase || !config.id) {
     return
   }
-  const key = `wpfb_viewed_${config.id}`
+  const key = `funnelnode_viewed_${config.id}`
   try {
     if (window.sessionStorage.getItem(key)) {
       return
@@ -103,18 +104,17 @@ export function createFunnelStore(config, labels) {
     locale: labels.locale,
     path: startNode ? [startNode.id] : [],
     answers: {},
-    calculations: {},
-    calcFormatted: {},
-    abAssignments: {},
-    mappings: {},
+    ...(__FB_PRO__ ? proLogicState() : {}),
     direction: 'forward',
     finished: false,
     sessionId: makeSessionId(),
     honeypot: '',
     ...(__FB_PRO__ ? turnstileStore(config) : {}),
-    _pro: proActive,
-    _freeQueue: [],
-    _freeStartedAt: 0,
+    ...(__FB_PRO__ ? { _pro: proActive } : {}),
+    _queue: [],
+    _startedAt: 0,
+    _token: '',
+    _chain: null,
     _metaSent: false,
     _synced: false,
     _started: false,
@@ -169,7 +169,7 @@ export function createFunnelStore(config, labels) {
         if (id === this.currentId) {
           return true
         }
-        if (!AUTO_TYPES.includes(this.byId[id]?.type)) {
+        if (!isAutoStep(this.byId[id]?.type)) {
           return false
         }
       }
@@ -187,8 +187,8 @@ export function createFunnelStore(config, labels) {
       if (this.currentStep?.type === 'result' || this.currentStep?.type === 'processing') {
         return false
       }
-      const skip = AUTO_TYPES.concat('processing')
-      return this.path.slice(0, -1).some((id) => !skip.includes(this.byId[id]?.type))
+      const skip = (type) => type === 'processing' || isAutoStep(type)
+      return this.path.slice(0, -1).some((id) => !skip(this.byId[id]?.type))
     },
 
     setAnswer(stepId, answer) {
@@ -199,7 +199,7 @@ export function createFunnelStore(config, labels) {
       let guard = 0
       while (
         this.currentStep &&
-        AUTO_TYPES.includes(this.currentStep.type) &&
+        isAutoStep(this.currentStep.type) &&
         guard < 50
       ) {
         guard += 1
@@ -233,7 +233,7 @@ export function createFunnelStore(config, labels) {
         }
         const target = this.byId[targetId]
 
-        if (AUTO_TYPES.includes(target.type)) {
+        if (isAutoStep(target.type)) {
           this._runAuto(target)
           this.path.push(targetId)
           current = target
@@ -255,7 +255,7 @@ export function createFunnelStore(config, labels) {
         const isComplete =
           (target.type === 'result' && !intermediateResult) ||
           target.type === 'link' ||
-          (proActive && origin?.type === 'form' && origin.data?.config?.is_conversion === true)
+          (__FB_PRO__ && proActive && origin?.type === 'form' && origin.data?.config?.is_conversion === true)
 
         if (isComplete) {
           this._emitComplete(origin)
@@ -283,7 +283,7 @@ export function createFunnelStore(config, labels) {
       this._completeFired = true
       tracker.emit('funnel_complete', {
         ...this._stepPayload(origin),
-        ab: { ...this.abAssignments },
+        ...(__FB_PRO__ ? { ab: { ...this.abAssignments } } : {}),
       })
     },
 
@@ -295,13 +295,6 @@ export function createFunnelStore(config, labels) {
           this.assignVariant(node)
         } else if (node.type === 'mapping') {
           runMapping(node, this)
-        }
-        return
-      }
-      if (node.type === 'abtest') {
-        const first = node.data?.config?.variants?.[0]?.id
-        if (first) {
-          this.abAssignments[node.id] = first
         }
       }
     },
@@ -364,20 +357,22 @@ export function createFunnelStore(config, labels) {
         path: [...this.path],
       }
 
-      const calcKeys = Object.keys(this.calculations)
-      if (calcKeys.length) {
-        payload.calc = {}
-        for (const key of calcKeys) {
-          payload.calc[key] = this.calcFormatted[key] ?? String(this.calculations[key])
+      if (__FB_PRO__) {
+        const calcKeys = Object.keys(this.calculations)
+        if (calcKeys.length) {
+          payload.calc = {}
+          for (const key of calcKeys) {
+            payload.calc[key] = this.calcFormatted[key] ?? String(this.calculations[key])
+          }
         }
-      }
 
-      if (Object.keys(this.abAssignments).length) {
-        payload.ab = { ...this.abAssignments }
-      }
+        if (Object.keys(this.abAssignments).length) {
+          payload.ab = { ...this.abAssignments }
+        }
 
-      if (Object.keys(this.mappings).length) {
-        payload.map = { ...this.mappings }
+        if (Object.keys(this.mappings).length) {
+          payload.map = { ...this.mappings }
+        }
       }
 
       if (completed && tracker.getCompleteEventId()) {
@@ -418,17 +413,17 @@ export function createFunnelStore(config, labels) {
       this._synced = true
       this._lastSeenSent = payload.last_seen_step
 
-      if (!proActive) {
+      if (!(__FB_PRO__ && proActive)) {
         if (!completed) {
-          if (!this._freeStartedAt) {
-            this._freeStartedAt = Date.now()
+          if (!this._startedAt) {
+            this._startedAt = Date.now()
           }
-          this._freeQueue.push(payload)
+          this._queue.push(payload)
           return
         }
-        const queued = this._freeQueue.splice(0)
-        if (this._freeStartedAt) {
-          payload.elapsed = Math.round((Date.now() - this._freeStartedAt) / 1000)
+        const queued = this._queue.splice(0)
+        if (this._startedAt) {
+          payload.elapsed = Math.round((Date.now() - this._startedAt) / 1000)
         }
         if (queued.length) {
           payload.earlier = queued.map((p) => ({
@@ -449,17 +444,31 @@ export function createFunnelStore(config, labels) {
 
     _post(payload) {
       const base = String(config.apiBase).replace(/\/$/, '')
-      return fetch(`${base}/funnel/${config.id}/submission`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        keepalive: true,
-      }).catch(() => {
-      })
+      const send = () => {
+        if (this._token) {
+          payload.token = this._token
+        }
+        return fetch(`${base}/funnel/${config.id}/submission`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          keepalive: true,
+        })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((data) => {
+            if (data?.token && data.session_id === payload.session_id && payload.session_id === this.sessionId) {
+              this._token = String(data.token)
+            }
+          })
+          .catch(() => {
+          })
+      }
+      this._chain = this._chain ? this._chain.then(send) : send()
+      return this._chain
     },
 
     _touchSeen() {
-      if (!proActive || config.preview || !config.apiBase || !config.id || !this._synced) {
+      if (!(__FB_PRO__ && proActive) || config.preview || !config.apiBase || !config.id || !this._synced) {
         return
       }
       const seen = this.currentId
@@ -467,18 +476,12 @@ export function createFunnelStore(config, labels) {
         return
       }
       this._lastSeenSent = seen
-      const base = String(config.apiBase).replace(/\/$/, '')
-      fetch(`${base}/funnel/${config.id}/submission`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          session_id: this.sessionId,
-          step_id: seen,
-          last_seen_step: seen,
-          touch: true,
-        }),
-        keepalive: true,
-      }).catch(() => {})
+      this._post({
+        session_id: this.sessionId,
+        step_id: seen,
+        last_seen_step: seen,
+        touch: true,
+      })
     },
 
     back() {
@@ -489,7 +492,7 @@ export function createFunnelStore(config, labels) {
       this.path.pop()
       while (
         this.path.length > 1 &&
-        AUTO_TYPES.concat('processing').includes(this.byId[this.currentId]?.type)
+        (this.byId[this.currentId]?.type === 'processing' || isAutoStep(this.byId[this.currentId]?.type))
       ) {
         this.path.pop()
       }
@@ -505,15 +508,16 @@ export function createFunnelStore(config, labels) {
       this.direction = 'back'
       this.path = startNode ? [startNode.id] : []
       this.answers = {}
-      this.calculations = {}
-      this.calcFormatted = {}
-      this.abAssignments = {}
-      this.mappings = {}
+      if (__FB_PRO__) {
+        Object.assign(this, proLogicState())
+      }
       this.finished = false
       this.sessionId = makeSessionId()
       this.honeypot = ''
-      this._freeQueue = []
-      this._freeStartedAt = 0
+      this._queue = []
+      this._startedAt = 0
+      this._token = ''
+      this._chain = null
       if (__FB_PRO__) {
         resetTurnstile(this)
       }
@@ -560,7 +564,7 @@ export function resolvePlaceholders(text, store, escapeValues = false) {
         const value = raw === undefined || raw === null ? '' : String(raw)
         dict[field.id] = value
         const type = field.type
-        if ((type === 'email' || type === 'phone') && dict[type] === undefined) {
+        if ((type === 'email' || (__FB_PRO__ && type === 'phone')) && dict[type] === undefined) {
           dict[type] = value
         }
         if (type === 'text' && String(field.label).toLowerCase().includes('name') && dict.name === undefined) {
@@ -581,11 +585,11 @@ export function resolvePlaceholders(text, store, escapeValues = false) {
   }
 
   return replacePlaceholders(String(text), (key) => {
-    if (key.startsWith('calc.')) {
+    if (__FB_PRO__ && key.startsWith('calc.')) {
       const calcKey = key.slice(5)
       return store.calcFormatted[calcKey] ?? (store.calculations[calcKey] != null ? String(store.calculations[calcKey]) : '')
     }
-    if (key.startsWith('map.')) {
+    if (__FB_PRO__ && key.startsWith('map.')) {
       const mapKey = key.slice(4)
       return store.mappings[mapKey] != null ? String(store.mappings[mapKey]) : ''
     }

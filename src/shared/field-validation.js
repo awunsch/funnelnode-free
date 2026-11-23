@@ -56,8 +56,9 @@ export function validateField(field, value, opts = {}) {
   if (type === 'email' && !EMAIL_RE.test(str)) {
     return { key: 'invalid_email', args: [] }
   }
-  if (type === 'phone' && typeof opts.isValidPhone === 'function' && !opts.isValidPhone(str)) {
-    return { key: 'invalid_phone', args: [] }
+  const typeError = typeof opts.typeCheck === 'function' ? opts.typeCheck(type, str) : null
+  if (typeError) {
+    return { key: typeError, args: [] }
   }
 
   const { min, max } = digitLimits(f)

@@ -1,3 +1,4 @@
+import '../pro/shared/result-blocks-pro.js'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
@@ -26,6 +27,7 @@ import './tokens.css'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import './style.css'
+import '../pro/builder/pro.css'
 
 function registerUi(app: ReturnType<typeof createApp>): void {
   app.component('FbButton', FbButton)

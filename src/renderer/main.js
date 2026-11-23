@@ -1,9 +1,9 @@
+import '../pro/shared/result-blocks-pro.js'
 import { createApp } from 'vue'
 import App from './App.vue'
 import { createFunnelStore } from './stores/funnel'
 import { createLabels } from './i18n'
 import { createA11y } from './composables/useA11y'
-import { getSessionId } from './composables/useSession'
 import { onceVisible } from './composables/useVisibility'
 import { createAttentionNudge } from './composables/useAttentionNudge'
 
@@ -23,8 +23,6 @@ function mountFunnel(container) {
   const labels = createLabels(config.settings)
   const store = createFunnelStore(config, labels)
   const a11y = createA11y(container)
-
-  config.sessionId = getSessionId(id)
 
   const app = createApp(App)
   app.provide('wpfbConfig', config)

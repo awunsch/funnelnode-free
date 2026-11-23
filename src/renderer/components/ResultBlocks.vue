@@ -76,7 +76,7 @@ provide('wpfbResultCtx', { node: props.node, hasNext: toRef(props, 'hasNext') })
 
 const fallbackTitle = computed(() => {
   const lead = visible.value.find(
-    (block) => (block.type === 'text' || block.type === 'stat') && (block.text || block.value)
+    (block) => (block.type === 'text' || typeof block.value === 'string') && (block.text || block.value)
   )
   const raw = lead ? richToPlain(resolveRich(lead.text || lead.value || '', store)) : ''
   const text = raw.trim() || props.node?.data?.label || ''

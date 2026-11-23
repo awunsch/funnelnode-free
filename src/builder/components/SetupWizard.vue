@@ -32,7 +32,6 @@
               <FbInput v-model="fromEmail" type="email" placeholder="leads@example.com" />
             </div>
           </div>
-          <p class="hint">{{ t('wizard_smtp_hint') }}</p>
 
           <div class="fb-modal__actions fb-wizard__actions">
             <FbButton variant="ghost" size="sm" @click="skip">{{ t('wizard_skip') }}</FbButton>
@@ -111,6 +110,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useApi } from '../composables/useApi'
 import { t, tf } from '../i18n'
+import { isProBuild } from '../edition'
 import FbButton from './ui/FbButton.vue'
 import FbInput from './ui/FbInput.vue'
 import FbColorControl from './ui/FbColorControl.vue'

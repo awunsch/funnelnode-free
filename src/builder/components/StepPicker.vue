@@ -9,10 +9,10 @@
   >
     <span class="fb-add__heading">{{ t('choose_step_type') }}</span>
     <button
-      v-for="type in types"
+      v-for="type in shown"
       :key="type"
       class="fb-add__item"
-      :class="{ 'is-pro-only': locked(type) }"
+      :class="itemClass(type)"
       role="menuitem"
       @click="pick(type)"
     >
@@ -20,7 +20,7 @@
         <i :class="['ti', icons[type]]" aria-hidden="true"></i>
       </span>
       <span class="fb-add__text">
-        <span class="fb-add__label">{{ labels[type] }} <FbProBadge v-if="locked(type)" /></span>
+        <span class="fb-add__label">{{ labels[type] }}</span>
         <span class="fb-add__desc">{{ descriptions[type] }}</span>
       </span>
     </button>
@@ -28,6 +28,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import {
   STEP_LABELS,
   STEP_ICONS,
@@ -38,10 +39,10 @@ import {
 import { t } from '../i18n'
 import type { StepType } from '../types'
 import { isProStep, openProUpsell } from '../stepConfig'
-import { isPro, isProBuild, upgradeUrl, manageUrl } from '../edition'
-import FbProBadge from './ui/FbProBadge.vue'
+import { isPro, isProBuild, manageUrl } from '../edition'
+import FbProBadge from '../../pro/builder/components/ui/FbProBadge.vue'
 
-defineProps<{
+const props = defineProps<{
   x: number
   y: number
   types: StepType[]
@@ -55,11 +56,13 @@ const colors = STEP_COLORS
 const colorsSoft = STEP_COLORS_SOFT
 const descriptions = STEP_DESCRIPTIONS
 
-const locked = (type: StepType): boolean => !isPro && isProStep(type)
+const shown = computed(() => props.types.filter((type) => __FB_PRO__ || !isProStep(type)))
+const itemClass = (type: any): string => (__FB_PRO__ && locked(type) ? 'is-pro-only' : '')
+const locked = (type: StepType): boolean => __FB_PRO__ && !isPro && isProStep(type)
 
 function pick(type: StepType): void {
   if (locked(type)) {
-    openProUpsell(isProBuild ? manageUrl : upgradeUrl)
+    openProUpsell(manageUrl)
     emit('close')
     return
   }

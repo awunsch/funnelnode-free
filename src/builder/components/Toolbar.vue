@@ -89,14 +89,14 @@
             v-for="t in stepTypes"
             :key="t"
             class="fb-add__item"
-            :class="{ 'is-pro-only': proLocked(t) }"
-            @click="proLocked(t) ? openProUpsell(isProBuild ? manageUrl : upgradeUrl) : add(t)"
+            :class="itemClass(t)"
+            @click="proLocked(t) ? openProUpsell(manageUrl) : add(t)"
           >
             <span class="fb-add__icon" :style="{ background: colorsSoft[t], color: colors[t] }">
               <i :class="['ti', icons[t]]" aria-hidden="true"></i>
             </span>
             <span class="fb-add__text">
-              <span class="fb-add__label">{{ labels[t] }} <FbProBadge v-if="proLocked(t)" /></span>
+              <span class="fb-add__label">{{ labels[t] }}</span>
               <span class="fb-add__desc">{{ descriptions[t] }}</span>
             </span>
           </button>
@@ -243,8 +243,8 @@ import {
   STEP_COLORS_SOFT,
   STEP_DESCRIPTIONS,
 } from '../stepConfig'
-import { isPro, isProBuild, upgradeUrl, manageUrl } from '../edition'
-import FbProBadge from './ui/FbProBadge.vue'
+import { isPro, isProBuild, manageUrl } from '../edition'
+import FbProBadge from '../../pro/builder/components/ui/FbProBadge.vue'
 import { buildStepNode } from '../composables/useCreateStep'
 import { collectAllPlaceholders } from '../composables/usePlaceholders'
 import { blockTexts } from '../../shared/result-blocks.js'
@@ -286,8 +286,9 @@ function onHistoryKeydown(event: KeyboardEvent): void {
   }
 }
 
-const stepTypes = STEP_TYPES
-const proLocked = (type: StepType): boolean => !isPro && isProStep(type)
+const stepTypes = STEP_TYPES.filter((type) => __FB_PRO__ || !isProStep(type))
+const itemClass = (type: StepType): string => (__FB_PRO__ && proLocked(type) ? 'is-pro-only' : '')
+const proLocked = (type: StepType): boolean => __FB_PRO__ && !isPro && isProStep(type)
 const labels = STEP_LABELS
 const icons = STEP_ICONS
 const colors = STEP_COLORS

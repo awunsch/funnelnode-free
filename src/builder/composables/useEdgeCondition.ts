@@ -1,11 +1,7 @@
 export type EdgeConditionType = 'calc' | 'choice' | 'input-number' | 'input-text' | null
 
 export function isOptionBound(sourceNode: any, sourceHandle: string | null | undefined): boolean {
-  return (
-    !!sourceHandle &&
-    !sourceHandle.startsWith('out-') &&
-    (sourceNode?.type === 'choice' || sourceNode?.type === 'abtest')
-  )
+  return !!sourceNode && !!sourceHandle && !sourceHandle.startsWith('out-')
 }
 
 export function edgeConditionType(
@@ -15,7 +11,7 @@ export function edgeConditionType(
   if (!sourceNode || isOptionBound(sourceNode, sourceHandle)) {
     return null
   }
-  if (sourceNode.type === 'calculation') {
+  if (__FB_PRO__ && sourceNode.type === 'calculation') {
     return 'calc'
   }
   if (sourceNode.type === 'choice' && sourceNode.data?.config?.multiple) {

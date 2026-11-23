@@ -15,9 +15,6 @@
       <a class="fb-btn-link" :href="submissionsUrl">
         <i class="ti ti-inbox" aria-hidden="true"></i>{{ t('stats_view_submissions') }}
       </a>
-      <a class="fb-btn-link" :href="isProBuild ? manageUrl : upgradeUrl" target="_blank" rel="noopener">
-        <i class="ti ti-download" aria-hidden="true"></i>{{ t('stats_csv') }} <FbProBadge />
-      </a>
       <FbButton variant="primary" size="sm" icon="ti-pencil" @click="openBuilder">
         {{ t('stats_open_builder') }}
       </FbButton>
@@ -76,8 +73,6 @@
 
       <p v-if="isEmpty" class="fb-funnel-cards__empty">{{ t('stats_empty') }}</p>
 
-      <ProTeaser v-else class="dash__pro" :feature="t('stats_dropoff_title')" />
-
     </template>
   </div>
 </template>
@@ -90,10 +85,10 @@ import { t, tf, locale } from '../i18n'
 import type { FunnelStats, StatsKpi } from '../types'
 import KpiCard from './dashboard/KpiCard.vue'
 import { defineAsyncComponent } from 'vue'
-import { isPro, isProBuild, upgradeUrl, manageUrl } from '../edition'
-import ProTeaser from './ProTeaser.vue'
+import { isPro, isProBuild, manageUrl } from '../edition'
+import ProTeaser from '../../pro/builder/components/ProTeaser.vue'
 import { useDashboardPro } from '../../pro/builder/composables/useDashboardPro'
-import FbProBadge from './ui/FbProBadge.vue'
+import FbProBadge from '../../pro/builder/components/ui/FbProBadge.vue'
 
 const DropoffFunnel = __FB_PRO__ ? defineAsyncComponent(() => import('../../pro/builder/components/dashboard/DropoffFunnel.vue')) : null
 
@@ -265,7 +260,7 @@ const isEmpty = computed(
 
 const worstStep = computed(() => {
   if (!stats.value) return null
-  const candidates = stats.value.dropoff.filter((s) => s.dropoff > 0 && !s.id.startsWith('__'))
+  const candidates = (stats.value.dropoff ?? []).filter((s) => s.dropoff > 0 && !s.id.startsWith('__'))
   if (!candidates.length) return null
   return candidates.reduce((a, b) => (b.dropoff > a.dropoff ? b : a))
 })
@@ -461,17 +456,4 @@ const pro = (__FB_PRO__ ? useDashboardPro(props.funnelId, error) : null)!
   color: var(--fb-success, #16a34a);
 }
 
-.dash__bar-fill--ab {
-  background: var(--fb-node-abtest, #db2777);
-  opacity: 0.55;
-}
-
-.dash__bar-fill--ab.is-winner { opacity: 0.95; }
-
-.dash__ab-sub {
-  display: block;
-  font-size: var(--fb-text-xs);
-  color: var(--fb-ink-3);
-}
-.dash__pro { margin-top: 24px; }
 </style>

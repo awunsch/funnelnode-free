@@ -3,8 +3,6 @@ import { t } from './i18n'
 
 export { DIGIT_MAX }
 
-export const PRO_FIELD_TYPES: ReadonlySet<string> = new Set(['phone', 'file'])
-
 export const AUTOFILL_TYPES = ['text', 'email', 'number', 'textarea', 'date']
 
 interface AutofillOption {

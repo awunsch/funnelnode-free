@@ -78,7 +78,7 @@ export function pickNextTarget(node, edges, ctx) {
 
   const config = node.data?.config ?? {}
 
-  if (node.type === 'abtest') {
+  if (__FB_PRO__ && node.type === 'abtest') {
     const assigned = ctx.abAssignments?.[node.id]
     if (assigned) {
       const bound = outgoing.find((e) => e.sourceHandle === assigned)
@@ -118,9 +118,10 @@ export function pickNextTarget(node, edges, ctx) {
   }
 
   if (!(__FB_PRO__ && ctx._pro)) {
-    const firstRule = outgoing.find((e) => e.data?.condition)
-    if (firstRule) {
-      return firstRule.target
+    const optionIds = new Set((config.options ?? []).map((o) => o.id))
+    const first = outgoing.find((e) => !optionIds.has(e.sourceHandle))
+    if (first) {
+      return first.target
     }
   }
   return null

@@ -1,5 +1,5 @@
 <template>
-  <BaseNode :type="type" :title="title" :summary="t('pro_inactive_node')" :selected="selected" />
+  <BaseNode :type="type" :title="title" :summary="t('unsupported_node')" :selected="selected" />
 </template>
 
 <script setup lang="ts">

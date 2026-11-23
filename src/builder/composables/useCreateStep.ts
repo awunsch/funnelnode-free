@@ -8,7 +8,7 @@ export function buildStepNode(
 ): any {
   const config = defaultConfig(type)
 
-  if (type === 'calculation') {
+  if (__FB_PRO__ && type === 'calculation') {
     const used = new Set(
       existingNodes
         .filter((n) => n.type === 'calculation')

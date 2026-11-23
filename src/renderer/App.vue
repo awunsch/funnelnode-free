@@ -9,7 +9,6 @@
     <StepRouter />
   </div>
 
-  <TrustBar v-if="showTrustBar" :bar="trustBar" />
 </template>
 
 <script setup>
@@ -28,11 +27,11 @@ const TurnstileWidget = __FB_PRO__ ? TurnstileWidgetPro : null
 const pro = proActive(config)
 const isPro = pro
 
-const trustBar = computed(() => config.settings?.trust_bar ?? {})
+const trustBar = computed(() => (__FB_PRO__ ? config.settings?.trust_bar ?? {} : {}))
 
 const showTrustBar = computed(() => {
   const bar = trustBar.value
-  if (!TrustBar || !pro || bar.enabled !== true || !store.currentStep) {
+  if (!__FB_PRO__ || !TrustBar || !pro || bar.enabled !== true || !store.currentStep) {
     return false
   }
   const type = store.currentStep.type

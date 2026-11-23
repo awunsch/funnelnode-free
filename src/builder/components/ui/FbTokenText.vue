@@ -82,7 +82,7 @@ const root = ref<HTMLElement | null>(null)
 const PH_RE = /\{([\w.-]+)(?:\|([^}]*))?\}/g
 
 function isChipKey(bare: string): boolean {
-  if (bare.startsWith('{calc.') || bare.startsWith('{map.')) {
+  if (__FB_PRO__ && (bare.startsWith('{calc.') || bare.startsWith('{map.'))) {
     return true
   }
   return props.tokens.some((t) => t.ph === bare)

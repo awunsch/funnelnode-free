@@ -21,7 +21,7 @@ export function isEmptyValue(value: unknown): boolean
 export function validateField(
   field: FieldLike | null | undefined,
   value: unknown,
-  opts?: { isValidPhone?: (value: string) => boolean }
+  opts?: { typeCheck?: (type: string, value: string) => string | null }
 ): FieldError | null
 export function errorLabel(
   err: FieldError | null,

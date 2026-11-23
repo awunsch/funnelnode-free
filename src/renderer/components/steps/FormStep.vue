@@ -3,21 +3,9 @@
     <StepHeading :title="rTitle" :sub="rSub" />
 
     <template v-for="field in visibleFields" :key="field.id">
-      <PhoneField
-        v-if="field.type === 'phone'"
-        :id="`${node.id}-${field.id}`"
-        :label="field.label"
-        :placeholder="field.placeholder || ''"
-        :model-value="values[field.id] ?? ''"
-        :required="!!field.required"
-        :error="errors[field.id] || ''"
-        :default-country="field.default_country || ''"
-        :show-optional="true"
-        @update:model-value="setValue(field.id, $event)"
-      />
 
       <InputField
-        v-else-if="isInputType(field.type)"
+        v-if="isInputType(field.type)"
         :id="`${node.id}-${field.id}`"
         :type="field.type"
         :label="field.label"
@@ -66,27 +54,13 @@
         @update:model-value="setValue(field.id, $event)"
       />
 
-      <FileField
-        v-else-if="field.type === 'file'"
-        :id="`${node.id}-${field.id}`"
-        :field-id="field.id"
-        :label="field.label"
-        :accept="field.accept || '.pdf,.doc,.docx'"
-        :max-size-mb="Number(field.max_size_mb) || 5"
-        :max-files="Number(field.max_files) || 1"
-        :required="!!field.required"
-        :error="errors[field.id] || ''"
-        :show-optional="true"
-        :model-value="values[field.id] ?? null"
-        @update:model-value="setValue(field.id, $event)"
-      />
     </template>
 
     <input
       v-if="config.settings?.spam?.honeypot !== false"
       v-model="store.honeypot"
       type="text"
-      name="wpfb_website"
+      name="funnelnode_website"
       class="wpfb-hp"
       tabindex="-1"
       autocomplete="off"
@@ -123,7 +97,7 @@ import ConsentField from '../fields/ConsentField.vue'
 import FileFieldPro from '../../../pro/renderer/components/fields/FileField.vue'
 import TrustBadge from '../TrustBadge.vue'
 import { resolveRich } from '../../stores/funnel'
-import { isValidPhone as isValidPhonePro } from '../../../pro/renderer/data/phone-countries'
+import { proTypeCheck } from '../../../pro/renderer/fieldChecks'
 import { proActive } from '../../edition'
 import { errorLabel, validateField } from '../../../shared/field-validation.js'
 
@@ -140,15 +114,23 @@ const rTitle = computed(() => resolveRich(cfg.value.headline || '', store))
 const rSub = computed(() => resolveRich(cfg.value.subtext || '', store))
 const PhoneField = __FB_PRO__ ? PhoneFieldPro : null
 const FileField = __FB_PRO__ ? FileFieldPro : null
-const isValidPhone = __FB_PRO__ ? isValidPhonePro : undefined
-const pro = proActive(config)
+const typeCheck = __FB_PRO__ ? proTypeCheck : undefined
+const isPro = proActive(config)
 
-const fields = computed(() =>
-  (cfg.value.fields ?? [])
-    .filter((f) => pro || f.type !== 'file')
-    .map((f) => (!pro && f.type === 'phone' ? { ...f, type: 'text', autocomplete: f.autocomplete || 'tel' } : f))
-    .map((f) => (!pro && f.show_if ? { ...f, show_if: undefined, required: false } : f))
-)
+const KNOWN_FIELDS = ['text', 'email', 'number', 'textarea', 'date', 'select', 'checkbox', 'consent', 'hidden']
+
+const fields = computed(() => {
+  const all = cfg.value.fields ?? []
+  if (__FB_PRO__ && isPro) {
+    return all
+  }
+  const shown = __FB_PRO__
+    ? all
+        .map((f) => (f.type === 'phone' ? { ...f, type: 'text', autocomplete: f.autocomplete || 'tel' } : f))
+        .map((f) => (f.show_if ? { ...f, show_if: undefined, required: false } : f))
+    : all
+  return shown.filter((f) => KNOWN_FIELDS.includes(f.type))
+})
 
 const values = reactive({ ...(store.answers[props.node.id] ?? {}) })
 const errors = reactive({})
@@ -161,6 +143,9 @@ function isInputType(type) {
 }
 
 function isVisible(field) {
+  if (!__FB_PRO__) {
+    return true
+  }
   const rule = field.show_if
   if (!rule || !rule.field_id) {
     return true
@@ -226,7 +211,7 @@ function validate() {
     if (field.type === 'hidden' || !isVisible(field)) {
       continue
     }
-    const err = validateField({ ...field, required: !!field.required }, values[field.id], { isValidPhone })
+    const err = validateField({ ...field, required: !!field.required }, values[field.id], { typeCheck })
     if (err) {
       errors[field.id] = errorLabel(err, labels)
       if (!firstError) {

@@ -51,7 +51,7 @@ export function builderTourSteps(): TourStep[] {
     {
       target: '[data-tour="add-step"]',
       title: t('tour_builder_add_title'),
-      text: t('tour_builder_add_text'),
+      text: t(__FB_PRO__ ? 'tour_builder_add_text_pro' : 'tour_builder_add_text'),
     },
     {
       target: '[data-tour="canvas"] .fb-node',
@@ -62,7 +62,7 @@ export function builderTourSteps(): TourStep[] {
     {
       target: '[data-tour="funnel-settings"]',
       title: t('tour_builder_settings_title'),
-      text: t('tour_builder_settings_text'),
+      text: t(__FB_PRO__ ? 'tour_builder_settings_text_pro' : 'tour_builder_settings_text'),
     },
     {
       target: '[data-tour="preview"]',

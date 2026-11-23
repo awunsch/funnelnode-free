@@ -36,7 +36,7 @@ export function useNodeActions(nodeId: string) {
     }
     reseedBlockIds(config.blocks)
 
-    if (source.type === 'calculation') {
+    if (__FB_PRO__ && source.type === 'calculation') {
       const used = new Set<string>()
       for (const n of getNodes.value as any[]) {
         if (n.type !== 'calculation') {
@@ -67,7 +67,7 @@ export function useNodeActions(nodeId: string) {
       }
     }
 
-    if (source.type === 'mapping') {
+    if (__FB_PRO__ && source.type === 'mapping') {
       const used = new Set<string>()
       for (const n of getNodes.value as any[]) {
         if (n.type === 'mapping') {

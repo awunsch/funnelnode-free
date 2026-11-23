@@ -57,12 +57,12 @@ function collect(nodes: any[], upstream: Set<string> | null): PlaceholderItem[] 
       push(`{${n.id}}`, stepLabelText, STEP_ICONS.choice, cfg.required === false)
     } else if (n.type === 'form') {
       for (const field of cfg.fields ?? []) {
-        if (['consent', 'file'].includes(field.type)) {
+        if (['consent', ...(__FB_PRO__ ? ['file'] : [])].includes(field.type)) {
           continue
         }
         push(`{${field.id}}`, field.label || field.id, STEP_ICONS.form, !field.required)
       }
-    } else if (n.type === 'calculation') {
+    } else if (__FB_PRO__ && n.type === 'calculation') {
       const key = cfg.result_key || 'result'
       push(`{calc.${key}}`, stepLabelText, STEP_ICONS.calculation)
       for (const out of cfg.output ?? []) {
@@ -70,7 +70,7 @@ function collect(nodes: any[], upstream: Set<string> | null): PlaceholderItem[] 
           push(`{calc.${out.name}}`, `${stepLabelText} · ${out.label || out.name}`, STEP_ICONS.calculation)
         }
       }
-    } else if (n.type === 'mapping') {
+    } else if (__FB_PRO__ && n.type === 'mapping') {
       push(`{map.${cfg.result_key || 'mapping'}}`, stepLabelText, STEP_ICONS.mapping)
     }
   }

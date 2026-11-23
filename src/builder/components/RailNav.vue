@@ -3,11 +3,6 @@
     <div class="fb-rail__brand">
       <img v-if="brandLogo" class="fb-rail__logo" :src="brandLogo" alt="FunnelNode" />
       <template v-else>FunnelNode</template>
-      <a
-        class="fb-rail__edition is-free"
-        :href="upgradeUrl"
-        :title="t('edition_free_title')"
-      >{{ t('edition_free') }}</a>
     </div>
 
     <a class="fb-rail__item" :class="{ 'is-active': active === 'funnels' }" :href="nav.funnels">
@@ -32,12 +27,6 @@
 
     <span class="fb-rail__spacer"></span>
 
-    <a class="fb-rail__upsell" :href="upgradeUrl">
-      <span class="fb-rail__upsell-title"><i class="ti ti-sparkles" aria-hidden="true"></i>{{ t('upsell_title') }}</span>
-      <span class="fb-rail__upsell-text">{{ t('upsell_text') }}</span>
-      <span class="fb-rail__upsell-cta">{{ t('upsell_cta') }} <i class="ti ti-arrow-right" aria-hidden="true"></i></span>
-    </a>
-
     <a class="fb-rail__item" :href="nav.docs || 'https://docs.funnelnode.io'" target="_blank" rel="noopener">
       <i class="ti ti-book-2" aria-hidden="true"></i>{{ t('rail_docs') }}
       <i class="ti ti-external-link fb-rail__ext" aria-hidden="true"></i>
@@ -49,7 +38,7 @@
 
 <script setup lang="ts">
 import { t, tf } from '../i18n'
-import { isPro, isProBuild, manageUrl, upgradeUrl } from '../edition'
+import { isPro, isProBuild, manageUrl } from '../edition'
 
 defineProps<{ active: 'funnels' | 'submissions' | 'settings' }>()
 

@@ -63,7 +63,7 @@ const digits = computed(() =>
 
 const htmlType = computed(() => {
   if (digits.value) return 'text'
-  if (props.type === 'phone') return 'tel'
+  if (__FB_PRO__ && props.type === 'phone') return 'tel'
   if (props.type === 'date') return 'date'
   if (props.type === 'number') return 'number'
   if (props.type === 'email') return 'email'
@@ -71,7 +71,7 @@ const htmlType = computed(() => {
 })
 
 const inputMode = computed(() => {
-  if (props.type === 'phone') return 'tel'
+  if (__FB_PRO__ && props.type === 'phone') return 'tel'
   if (digits.value) return 'numeric'
   if (props.type === 'number') return 'decimal'
   return undefined

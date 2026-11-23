@@ -7,16 +7,6 @@
       <div v-if="body" class="wpfb-result__body" v-html="body"></div>
     </template>
 
-    <VideoBlock v-if="hasVideo" :video="cfg.video" />
-
-    <iframe
-      v-if="showBooking"
-      :src="safeBookingUrl"
-      class="wpfb-result__booking"
-      title="Booking"
-      loading="lazy"
-    ></iframe>
-
     <FunnelButton v-if="showAutoNext" variant="primary" class="wpfb-cta" @click="store.next(node.id)">
       {{ cfg.next_button_text || labels('next') }}
     </FunnelButton>
@@ -51,18 +41,16 @@ const body = computed(() => resolveRich(cfg.value.body || '', store))
 const blockList = computed(() => (Array.isArray(cfg.value.blocks) ? cfg.value.blocks : []))
 const hasBlocks = computed(() => Array.isArray(cfg.value.blocks))
 
+const isPro = proActive(config)
+
 const hasVideo = computed(() => {
   const video = cfg.value.video
-  if (!VideoBlock || !proActive(config)) {
-    return false
-  }
-  return !!video && video.type && video.type !== 'none' && !!video.url
+  return __FB_PRO__ && isPro && !!VideoBlock && !!video && video.type && video.type !== 'none' && !!video.url
 })
 
-const safeBookingUrl = computed(() => safeUrl(cfg.value.booking_url))
-
+const safeBookingUrl = computed(() => (__FB_PRO__ ? safeUrl(cfg.value.booking_url) : ''))
 const showBooking = computed(
-  () => __FB_PRO__ && proActive(config) && !!cfg.value.show_booking && !!safeBookingUrl.value
+  () => __FB_PRO__ && isPro && !!cfg.value.show_booking && !!safeBookingUrl.value
 )
 
 const hasNext = computed(() => store.edges.some((edge) => edge.source === props.node.id))

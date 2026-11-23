@@ -35,12 +35,7 @@
       </div>
 
       <div v-if="openId === block.id" class="block-card__body">
-        <ProTeaser
-          v-if="PRO_BLOCK_TYPES.has(block.type)"
-          compact
-          :feature="BLOCK_LABELS[block.type] || block.type"
-          :text="t('pro_inactive_field')"
-        />
+        <p v-if="PRO_BLOCK_TYPES.has(block.type)" class="hint">{{ t('unsupported_block') }}</p>
         <BlockFields v-else :block="block" :tokens="tokens" :has-next="hasNext" />
 
         <div v-if="supportsAlign(block.type) || supportsBox(block.type)" class="block-card__common">
@@ -74,8 +69,8 @@ import { VueDraggable } from 'vue-draggable-plus'
 import FbButton from './ui/FbButton.vue'
 import FbSegmented from './ui/FbSegmented.vue'
 import BlockFields from './blocks/BlockFields.vue'
-import ProTeaser from './ProTeaser.vue'
-import { isPro } from '../edition'
+import ProTeaser from '../../pro/builder/components/ProTeaser.vue'
+import { isPro, isProBuild } from '../edition'
 import BlockPicker from './BlockPicker.vue'
 import {
   alignDefault,

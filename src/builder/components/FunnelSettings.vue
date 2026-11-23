@@ -27,12 +27,7 @@
         <hr />
         <FbSegmented
           v-model="activeTab"
-          :options="[
-            { label: t('tab_notifications'), value: 'notify' },
-            { label: proLabel(t('tab_trust')), value: 'trust' },
-            { label: t('tab_design'), value: 'design' },
-            { label: proLabel(t('tab_tracking')), value: 'tracking' },
-          ]"
+          :options="tabOptions"
           :aria-label="t('funnel_settings')"
         />
 
@@ -60,21 +55,9 @@
           <PlaceholderPalette v-if="mailTokens.length" :items="mailTokens" @insert="insertToken" />
         </template>
 
-        <hr />
-        <ProTeaser compact :feature="t('user_confirmation_label')" />
-
-        <hr />
-        <ProTeaser compact :feature="t('webhook_label')" />
-
-        <hr />
         </template>
 
-        <ProTeaser v-if="activeTab === 'trust'" :feature="t('tab_trust')" :text="t('trust_elements_hint')" />
-
         <template v-if="activeTab === 'design'">
-          <ProTeaser compact :feature="t('tab_design')" :text="t('design_funnel_hint')" />
-
-          <hr />
           <div class="field">
             <label>{{ t('progress_label') }}</label>
             <FbSelect
@@ -93,7 +76,6 @@
           />
         </template>
 
-        <ProTeaser v-if="activeTab === 'tracking'" :feature="t('tab_tracking')" />
       </div>
     </div>
   </div>
@@ -117,10 +99,17 @@ import FbTokenText from './ui/FbTokenText.vue'
 import ImageListEditor from './ImageListEditor.vue'
 import ImagePicker from './ImagePicker.vue'
 import PlaceholderPalette from './PlaceholderPalette.vue'
-import ProTeaser from './ProTeaser.vue'
-import { isPro } from '../edition'
+import ProTeaser from '../../pro/builder/components/ProTeaser.vue'
+import { isPro, isProBuild } from '../edition'
 
 const proLabel = (label: string): string => (isPro ? label : `${label} · ${t('pro_badge')}`)
+
+const tabOptions = [
+  { label: t('tab_notifications'), value: 'notify' },
+  ...(__FB_PRO__ ? [{ label: proLabel(t('tab_trust')), value: 'trust' }] : []),
+  { label: t('tab_design'), value: 'design' },
+  ...(__FB_PRO__ ? [{ label: proLabel(t('tab_tracking')), value: 'tracking' }] : []),
+]
 
 const store = useFunnelStore()
 const { getNodes } = useVueFlow('wpfb')

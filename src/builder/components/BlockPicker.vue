@@ -10,10 +10,10 @@
   >
     <span class="fb-add__heading">{{ t('choose_block_type') }}</span>
     <button
-      v-for="type in BLOCK_TYPES"
+      v-for="type in shown"
       :key="type"
       class="fb-add__item"
-      :class="{ 'is-pro-only': locked(type) }"
+      :class="itemClass(type)"
       role="menuitem"
       @click="pick(type)"
     >
@@ -21,7 +21,7 @@
         <i :class="['ti', BLOCK_ICONS[type]]" aria-hidden="true"></i>
       </span>
       <span class="fb-add__text">
-        <span class="fb-add__label">{{ BLOCK_LABELS[type] }} <FbProBadge v-if="locked(type)" /></span>
+        <span class="fb-add__label">{{ BLOCK_LABELS[type] }}</span>
         <span class="fb-add__desc">{{ BLOCK_DESCRIPTIONS[type] }}</span>
       </span>
     </button>
@@ -33,20 +33,22 @@ import { onMounted, ref } from 'vue'
 import { BLOCK_TYPES } from '../../shared/result-blocks.js'
 import { BLOCK_LABELS, BLOCK_ICONS, BLOCK_DESCRIPTIONS, PRO_BLOCK_TYPES } from '../blockConfig'
 import { t } from '../i18n'
-import { isPro, isProBuild, upgradeUrl, manageUrl } from '../edition'
+import { isPro, isProBuild, manageUrl } from '../edition'
 import { openProUpsell } from '../stepConfig'
-import FbProBadge from './ui/FbProBadge.vue'
+import FbProBadge from '../../pro/builder/components/ui/FbProBadge.vue'
 
 const props = defineProps<{ x: number; y: number }>()
 const emit = defineEmits<{ (e: 'select', type: string): void; (e: 'close'): void }>()
 
 const MARGIN = 8
 
-const locked = (type: string): boolean => !isPro && PRO_BLOCK_TYPES.has(type)
+const shown = BLOCK_TYPES.filter((type: string) => __FB_PRO__ || !PRO_BLOCK_TYPES.has(type))
+const itemClass = (type: any): string => (__FB_PRO__ && locked(type) ? 'is-pro-only' : '')
+const locked = (type: string): boolean => __FB_PRO__ && !isPro && PRO_BLOCK_TYPES.has(type)
 
 function pick(type: string): void {
   if (locked(type)) {
-    openProUpsell(isProBuild ? manageUrl : upgradeUrl)
+    openProUpsell(manageUrl)
     emit('close')
     return
   }

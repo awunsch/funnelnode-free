@@ -197,8 +197,12 @@ function checklist(f: FunnelListItem): CheckChip[] {
 
   return [
     chip('recipients', t('checklist_recipients'), f.checklist.recipients, true),
-    chip('confirmation', t('checklist_confirmation'), f.checklist.confirmation, false),
-    chip('webhook', t('checklist_webhook'), f.checklist.webhook, false),
+    ...(__FB_PRO__
+      ? [
+          chip('confirmation', t('checklist_confirmation'), !!f.checklist.confirmation, false),
+          chip('webhook', t('checklist_webhook'), !!f.checklist.webhook, false),
+        ]
+      : []),
   ]
 }
 </script>

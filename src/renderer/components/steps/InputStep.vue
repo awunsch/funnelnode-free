@@ -2,19 +2,7 @@
   <form class="wpfb-step" novalidate @submit.prevent="proceed">
     <StepHeading :title="rTitle" :sub="rSub" />
 
-    <PhoneField
-      v-if="fieldType === 'phone'"
-      :id="`${node.id}-input`"
-      :placeholder="cfg.placeholder || ''"
-      :model-value="value"
-      :required="cfg.required !== false"
-      :error="error"
-      :default-country="cfg.default_country || ''"
-      @update:model-value="onInput"
-    />
-
     <InputField
-      v-else
       :id="`${node.id}-input`"
       :type="fieldType"
       :placeholder="cfg.placeholder || ''"
@@ -23,7 +11,7 @@
       :error="error"
       :min-length="Number(cfg.min_length) || 0"
       :max-length="Number(cfg.max_length) || 0"
-      :autocomplete="cfg.autocomplete || (cfg.field_type === 'phone' ? 'tel' : '')"
+      :autocomplete="cfg.autocomplete || autocompleteDefault"
       @update:model-value="onInput"
     />
 
@@ -42,7 +30,7 @@ import FunnelButton from '../FunnelButton.vue'
 import InputField from '../fields/InputField.vue'
 import PhoneFieldPro from '../../../pro/renderer/components/fields/PhoneField.vue'
 import { resolveRich } from '../../stores/funnel'
-import { isValidPhone as isValidPhonePro } from '../../../pro/renderer/data/phone-countries'
+import { proTypeCheck } from '../../../pro/renderer/fieldChecks'
 import { proActive } from '../../edition'
 import { errorLabel, validateField } from '../../../shared/field-validation.js'
 
@@ -55,14 +43,19 @@ const labels = inject('wpfbLabels')
 const config = inject('wpfbConfig')
 
 const PhoneField = __FB_PRO__ ? PhoneFieldPro : null
-const isValidPhone = __FB_PRO__ ? isValidPhonePro : undefined
-const pro = proActive(config)
+const typeCheck = __FB_PRO__ ? proTypeCheck : undefined
+const isPro = proActive(config)
+
+const KNOWN_TYPES = ['text', 'email', 'number', 'textarea']
 
 const cfg = computed(() => props.node.data?.config ?? {})
 const fieldType = computed(() => {
   const type = cfg.value.field_type || 'text'
-  return type === 'phone' && !pro ? 'text' : type
+  return KNOWN_TYPES.includes(type) || (__FB_PRO__ && isPro) ? type : 'text'
 })
+const autocompleteDefault = computed(() =>
+  __FB_PRO__ && cfg.value.field_type === 'phone' ? 'tel' : ''
+)
 const rTitle = computed(() => resolveRich(cfg.value.question || '', store))
 const rSub = computed(() => resolveRich(cfg.value.subtext || '', store))
 const value = computed(() => store.answers[props.node.id]?.value ?? '')
@@ -79,7 +72,7 @@ const validationError = computed(() =>
         validation_regex: cfg.value.validation_regex,
       },
       value.value,
-      { isValidPhone }
+      { typeCheck }
     ),
     labels
   )

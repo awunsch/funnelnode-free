@@ -1,7 +1,6 @@
 <template>
   <div class="wpfb-step wpfb-step--center">
-    <VideoBlock v-if="hasVideo" :video="cfg.video" :fallback-poster="cfg.image_url || ''" />
-    <img v-else-if="cfg.image_url" :src="cfg.image_url" alt="" class="wpfb-welcome__image" />
+    <img v-if="cfg.image_url" :src="cfg.image_url" alt="" class="wpfb-welcome__image" />
     <StepHeading :title="rTitle" :sub="rSub" />
     <FunnelButton variant="primary" class="wpfb-cta" @click="store.next(node.id)">
       {{ cfg.button_text || labels('next') }}
@@ -39,12 +38,11 @@ const rTitle = computed(() => resolveRich(cfg.value.headline || '', store))
 const rSub = computed(() => resolveRich(cfg.value.subtext || '', store))
 const privacyUrl = computed(() => config.settings?.privacy?.privacy_url || '')
 
+const isPro = proActive(config)
+
 const hasVideo = computed(() => {
   const video = cfg.value.video
-  if (!VideoBlock || !proActive(config)) {
-    return false
-  }
-  return !!video && video.type && video.type !== 'none' && !!video.url
+  return __FB_PRO__ && isPro && !!VideoBlock && !!video && video.type && video.type !== 'none' && !!video.url
 })
 
 const trustLinkUrl = computed(() =>

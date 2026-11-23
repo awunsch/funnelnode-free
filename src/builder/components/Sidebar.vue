@@ -41,13 +41,6 @@
             {{ tf('edge_bound', edgeOptionBinding) }}
           </p>
 
-          <ProTeaser
-            v-else-if="condType"
-            compact
-            :feature="t('with_condition')"
-            :text="t('conditions_free_hint')"
-          />
-
           <p v-else class="hint">{{ t('no_condition_hint') }}</p>
         </div>
       </div>
@@ -98,9 +91,6 @@
               <label>{{ t('header_image') }}</label>
               <ImagePicker v-model="cfg.image_url" :title="t('choose_header_image')" />
             </div>
-
-            <hr />
-            <ProTeaser compact :feature="t('video_label')" />
 
             <hr />
             <TrustNoteSettings :config="cfg" />
@@ -156,16 +146,9 @@
 
                 <FbIconPicker v-if="cfg.display === 'icon'" v-model="item.icon" />
 
-                <div v-if="cfg.scoring_enabled" class="score-line">
-                  <label>{{ t('points') }}</label>
-                  <FbNumber v-model="item.score" />
-                </div>
               </div>
             </VueDraggable>
 
-            <hr />
-            <FbToggle v-model="cfg.scoring_enabled" :label="t('enable_scoring')" />
-            <p v-if="cfg.scoring_enabled" class="hint">{{ t('scoring_hint') }}</p>
           </template>
 
           <template v-else-if="node.type === 'input'">
@@ -178,13 +161,6 @@
             </div>
             <div class="field"><label>{{ t('placeholder') }}</label><FbInput v-model="cfg.placeholder" /></div>
             <FbToggle v-model="cfg.required" :label="t('required_field')" />
-            <FbToggle
-              v-if="cfg.field_type === 'number'"
-              :model-value="!!cfg.use_in_calc"
-              :label="t('use_in_calc')"
-              :description="t('use_in_calc_hint')"
-              @update:model-value="(v) => (cfg.use_in_calc = v)"
-            />
             <template v-if="cfg.field_type === 'number'">
               <div class="zone__row">
                 <div class="field">
@@ -228,11 +204,6 @@
             <div class="field"><label>{{ t('subtext') }}</label><FbTokenText :key="`s-${node.id}`" v-model="cfg.subtext" :tokens="textPlaceholders" multiline /></div>
             <PlaceholderPalette v-if="textPlaceholders.length" :items="textPlaceholders" @insert="insertPlaceholder" />
             <div class="field"><label>{{ t('submit_button') }}</label><FbInput v-model="cfg.submit_text" /></div>
-            <ProTeaser
-              compact
-              :feature="t('is_conversion_label')"
-              :text="formHasFollowUp ? t('conversion_free_hint') : t('is_conversion_hint')"
-            />
             <FbToggle
               :model-value="cfg.show_back !== false"
               :label="t('show_back_label')"
@@ -287,13 +258,6 @@
                 </div>
                 <p v-else class="hint">{{ t('privacy_link_hint') }}</p>
               </template>
-              <FbToggle
-                v-if="f.type === 'number'"
-                :model-value="!!f.use_in_calc"
-                :label="t('use_in_calc')"
-                :description="t('use_in_calc_hint')"
-                @update:model-value="(v) => (f.use_in_calc = v)"
-              />
               <template v-if="f.type === 'number'">
                 <div class="zone__row">
                   <div class="field">
@@ -423,20 +387,6 @@
             </template>
           </template>
 
-          <template v-else-if="node.type === 'calculation'">
-            <ProTeaser :feature="t('step_calculation')" :text="t('pro_inactive_node')" />
-          </template>
-
-          <template v-else-if="node.type === 'mapping'">
-            <ProTeaser :feature="t('step_mapping')" :text="t('pro_inactive_node')" />
-          </template>
-
-          <ProTeaser
-            v-else-if="node.type === 'abtest'"
-            :feature="t('step_abtest')"
-            :text="t('pro_inactive_node')"
-          />
-
           <template v-else-if="node.type === 'result'">
             <ResultBlocksEditor
               :key="`blocks-${node.id}`"
@@ -446,11 +396,6 @@
             />
             <PlaceholderPalette v-if="textPlaceholders.length" :items="textPlaceholders" @insert="insertPlaceholder" />
 
-            <hr />
-            <ProTeaser compact :feature="t('video_label')" />
-
-            <hr />
-            <ProTeaser compact :feature="t('embed_calendar')" />
             <FbToggle
               :model-value="cfg.show_restart !== false"
               :label="t('show_restart_label')"
@@ -504,6 +449,8 @@
             <p class="hint">{{ t('link_step_hint') }}</p>
           </template>
 
+          <p v-else-if="!isKnownStep(node.type)" class="hint">{{ t('unsupported_node') }}</p>
+
         </div>
       </div>
 
@@ -519,7 +466,7 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useVueFlow } from '@vue-flow/core'
 import { useUiStore } from '../stores/ui'
 import { VueDraggable } from 'vue-draggable-plus'
-import { STEP_LABELS, STEP_COLORS, STEP_COLORS_SOFT, STEP_ICONS, defaultConfig, shortId } from '../stepConfig'
+import { STEP_LABELS, STEP_COLORS, STEP_COLORS_SOFT, STEP_ICONS, defaultConfig, shortId, isKnownStep } from '../stepConfig'
 import { AUTOFILL_TYPES, DIGIT_MAX, autofillOptionsFor } from '../fieldConfig'
 import { edgeConditionType } from '../composables/useEdgeCondition'
 import { collectTextPlaceholders } from '../composables/usePlaceholders'
@@ -531,9 +478,9 @@ import { useUploadFieldConfig } from '../../pro/builder/composables/useUploadFie
 import { useAbVariants } from '../../pro/builder/composables/useAbVariants'
 import { useEdgeConditionEditor } from '../../pro/builder/composables/useEdgeConditionEditor'
 import { defineAsyncComponent } from 'vue'
-import { isPro } from '../edition'
-import { PRO_FIELD_TYPES } from '../fieldConfig'
-import ProTeaser from './ProTeaser.vue'
+import { isPro, isProBuild } from '../edition'
+import { PRO_FIELD_TYPES, PRO_FIELD_LABELS, PRO_INPUT_TYPES, PRO_FORM_TYPES } from '../../pro/builder/fieldTypes'
+import ProTeaser from '../../pro/builder/components/ProTeaser.vue'
 import TrustNoteSettings from './TrustNoteSettings.vue'
 import type { StepType } from '../types'
 import ImagePicker from './ImagePicker.vue'
@@ -626,19 +573,18 @@ const displayOptions = [
 const fieldTypeLabels: Record<string, string> = {
   text: t('ft_text'),
   email: t('ft_email'),
-  phone: t('ft_phone'),
   number: t('ft_number'),
   textarea: t('ft_textarea'),
   select: t('ft_select'),
   date: t('ft_date'),
   checkbox: t('ft_checkbox'),
   consent: t('ft_consent'),
-  file: t('ft_file'),
   hidden: t('ft_hidden'),
+  ...(__FB_PRO__ ? PRO_FIELD_LABELS : {}),
 }
 const asTypeOptions = (types: string[]) =>
   types.map((value) => {
-    const locked = !isPro && PRO_FIELD_TYPES.has(value)
+    const locked = __FB_PRO__ && !isPro && PRO_FIELD_TYPES.has(value)
     return {
       label: (fieldTypeLabels[value] ?? value) + (locked ? ` · ${t('pro_badge')}` : ''),
       value,
@@ -669,12 +615,14 @@ function setDigitLimit(target: Record<string, any>, key: 'min_length' | 'max_len
   }
 }
 
-const PLACEHOLDER_TYPES = ['text', 'email', 'phone', 'number', 'textarea', 'date', 'select']
+const PLACEHOLDER_TYPES = ['text', 'email', 'number', 'textarea', 'date', 'select', ...(__FB_PRO__ ? ['phone'] : [])]
 
-const inputFieldTypes = asTypeOptions(['text', 'email', 'phone', 'number', 'textarea'])
-const formFieldTypes = asTypeOptions([
-  'text', 'email', 'phone', 'number', 'textarea', 'select', 'date', 'checkbox', 'consent', 'file', 'hidden',
-])
+const inputFieldTypes = asTypeOptions(__FB_PRO__ ? PRO_INPUT_TYPES : ['text', 'email', 'number', 'textarea'])
+const formFieldTypes = asTypeOptions(
+  __FB_PRO__
+    ? PRO_FORM_TYPES
+    : ['text', 'email', 'number', 'textarea', 'select', 'date', 'checkbox', 'consent', 'hidden']
+)
 const animations = [
   { label: t('anim_progress'), value: 'progress' },
   { label: t('anim_spinner'), value: 'spinner' },
@@ -727,23 +675,6 @@ const stepLabel = computed(() => (node.value ? STEP_LABELS[node.value.type as St
 const accent = computed(() => (node.value ? STEP_COLORS[node.value.type as StepType] : '#64748b'))
 const accentSoft = computed(() => (node.value ? STEP_COLORS_SOFT[node.value.type as StepType] : '#eef1f5'))
 const stepIcon = computed(() => (node.value ? STEP_ICONS[node.value.type as StepType] : 'ti-square'))
-
-const formHasFollowUp = computed(() => {
-  if (node.value?.type !== 'form') {
-    return false
-  }
-  return getEdges.value.some((edge) => {
-    if (edge.source !== node.value!.id) {
-      return false
-    }
-    const target = findNode(edge.target) as any
-    if (!target) {
-      return false
-    }
-    const finalResult = target.type === 'result' && target.data?.config?.intermediate !== true
-    return !finalResult && target.type !== 'link'
-  })
-})
 
 const resultHasNext = computed(() =>
   !!node.value && getEdges.value.some((edge) => edge.source === node.value!.id)
@@ -896,7 +827,7 @@ const edgeOptionBinding = computed<string | null>(() => {
   if (!edge.value?.sourceHandle || String(edge.value.sourceHandle).startsWith('out-')) {
     return null
   }
-  if (edgeSource.value?.type === 'abtest') {
+  if (__FB_PRO__ && edgeSource.value?.type === 'abtest') {
     const variant = (edgeSource.value?.data?.config?.variants ?? []).find(
       (v: any) => v.id === edge.value.sourceHandle
     )
@@ -922,7 +853,7 @@ const abPro = (__FB_PRO__ ? useAbVariants(cfg, node) : null)!
 const condPro = (__FB_PRO__ ? useEdgeConditionEditor(edge, edgeSource, edgeSourceLabel, condType, cond) : null)!
 
 function conditionLabel(c: any): string {
-  if (!c) {
+  if (!__FB_PRO__ || !c) {
     return ''
   }
   if (c.operator === 'between') {
@@ -941,15 +872,17 @@ function conditionLabel(c: any): string {
   return `${op} ${c.value}`
 }
 
-watch(
-  () => edge.value?.data?.condition,
-  (c) => {
-    if (edge.value) {
-      edge.value.label = c ? conditionLabel(c) : ''
-    }
-  },
-  { deep: true }
-)
+if (__FB_PRO__) {
+  watch(
+    () => edge.value?.data?.condition,
+    (c) => {
+      if (edge.value) {
+        edge.value.label = c ? conditionLabel(c) : ''
+      }
+    },
+    { deep: true }
+  )
+}
 
 function removeSelectedEdge(): void {
   if (edge.value) {
@@ -958,7 +891,7 @@ function removeSelectedEdge(): void {
   }
 }
 
-const HIDDEN_PRESETS = ['gclid', 'fbclid', 'ref', 'partner', 'utm_content', 'utm_term']
+const HIDDEN_PRESETS = ['gclid', 'fbclid', 'ref', 'partner']
 
 const hiddenModeOptions = computed(() => [
   { label: t('hidden_mode_param'), value: 'param' },
