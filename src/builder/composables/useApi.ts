@@ -1,3 +1,4 @@
+import { withQuery } from '../../shared/rest-url.js'
 import type { FunnelDetail, FunnelListItem, FunnelStats, TemplateItem } from '../types'
 
 const config = window.funnelnodeBuilder
@@ -19,8 +20,13 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const response = await fetch(config.apiBase + path, {
+async function request<T>(
+  path: string,
+  method = 'GET',
+  body?: unknown,
+  query: Record<string, string> = {}
+): Promise<T> {
+  const response = await fetch(withQuery(config.apiBase + path, query), {
     method,
     credentials: 'same-origin',
     headers: {
@@ -66,11 +72,14 @@ export function useApi() {
     importFunnel: (funnel: Record<string, unknown>, title: string) =>
       request<{ id: number }>('/funnels/import', 'POST', { funnel, title }),
     exportFunnelUrl: (id: number) =>
-      `${config.apiBase}/funnels/${id}/export-funnel?_wpnonce=${encodeURIComponent(config.nonce)}`,
+      withQuery(`${config.apiBase}/funnels/${id}/export-funnel`, { _wpnonce: config.nonce }),
 
     getStats: (id: number, from?: string, to?: string) =>
       request<FunnelStats>(
-        `/funnels/${id}/stats${from && to ? `?from=${from}&to=${to}` : ''}`
+        `/funnels/${id}/stats`,
+        'GET',
+        undefined,
+        from && to ? { from, to } : {}
       ),
 
     ...(__FB_PRO__
@@ -81,7 +90,7 @@ export function useApi() {
               variant_id: variantId,
             }),
           exportCsvUrl: (id: number) =>
-            `${config.apiBase}/funnels/${id}/export?_wpnonce=${encodeURIComponent(config.nonce)}`,
+            withQuery(`${config.apiBase}/funnels/${id}/export`, { _wpnonce: config.nonce }),
         }
       : {}),
 
