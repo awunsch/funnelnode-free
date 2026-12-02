@@ -640,6 +640,11 @@ button.fb-btn-link {
   border: 1px dashed var(--fb-warning);
 }
 
+.fb-tl-item--neutral .fb-tl-icon {
+  background: var(--fb-surface-2);
+  color: var(--fb-ink-2);
+}
+
 .fb-tl-end-label {
   align-self: center;
   font-size: var(--fb-text-sm);

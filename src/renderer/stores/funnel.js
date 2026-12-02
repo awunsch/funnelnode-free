@@ -252,8 +252,9 @@ export function createFunnelStore(config, labels) {
           target.type === 'result' &&
           target.data?.config?.intermediate === true &&
           this.edges.some((e) => e.source === target.id)
+        const endsWithoutLead = target.type === 'result' && target.data?.config?.ends_without_lead === true
         const isComplete =
-          (target.type === 'result' && !intermediateResult) ||
+          (target.type === 'result' && !intermediateResult && !endsWithoutLead) ||
           target.type === 'link' ||
           (__FB_PRO__ && proActive && origin?.type === 'form' && origin.data?.config?.is_conversion === true)
 
@@ -261,7 +262,7 @@ export function createFunnelStore(config, labels) {
           this._emitComplete(origin)
         }
         this.syncSubmission(origin, isComplete)
-        this._touchSeen()
+        this._touchSeen(endsWithoutLead)
         return
       }
     },
@@ -467,21 +468,25 @@ export function createFunnelStore(config, labels) {
       return this._chain
     },
 
-    _touchSeen() {
+    _touchSeen(ended = false) {
       if (!(__FB_PRO__ && proActive) || config.preview || !config.apiBase || !config.id || !this._synced) {
         return
       }
       const seen = this.currentId
-      if (!seen || seen === this._lastSeenSent) {
+      if (!seen || (seen === this._lastSeenSent && !ended)) {
         return
       }
       this._lastSeenSent = seen
-      this._post({
+      const payload = {
         session_id: this.sessionId,
         step_id: seen,
         last_seen_step: seen,
         touch: true,
-      })
+      }
+      if (ended) {
+        payload.ended = true
+      }
+      this._post(payload)
     },
 
     back() {

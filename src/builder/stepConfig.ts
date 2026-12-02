@@ -151,6 +151,7 @@ export function defaultConfig(type: StepType): Record<string, unknown> {
         ...(__FB_PRO__ ? { video: { type: 'none', url: '', poster_url: '' } } : {}),
         show_restart: true,
         intermediate: false,
+        ends_without_lead: false,
         next_button_text: '',
         ...(__FB_PRO__ ? { show_booking: false, booking_url: '' } : {}),
         redirect_url: '',

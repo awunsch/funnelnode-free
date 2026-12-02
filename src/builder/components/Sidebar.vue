@@ -401,12 +401,16 @@
               :label="t('show_restart_label')"
               @update:model-value="(v) => (cfg.show_restart = v)"
             />
-            <FbToggle
-              :model-value="cfg.intermediate === true"
-              :label="t('intermediate_label')"
-              :description="t('intermediate_hint')"
-              @update:model-value="(v) => (cfg.intermediate = v)"
-            />
+            <div class="field">
+              <label>{{ t('result_outcome_label') }}</label>
+              <FbSelect
+                :model-value="resultOutcome"
+                :options="resultOutcomeOptions"
+                :aria-label="t('result_outcome_label')"
+                @update:model-value="(v: string) => setResultOutcome(v as ResultOutcome)"
+              />
+              <p class="hint">{{ resultOutcomeHint }}</p>
+            </div>
             <div v-if="!hasNextButtonBlock" class="field">
               <label>{{ t('next_button_label') }}</label>
               <FbInput v-model="cfg.next_button_text" :placeholder="t('next')" />
@@ -685,6 +689,30 @@ const hasNextButtonBlock = computed(() =>
     (block: any) => block?.type === 'button' && (block.action || 'next') === 'next'
   )
 )
+
+type ResultOutcome = 'complete' | 'intermediate' | 'no_lead'
+const resultOutcome = computed<ResultOutcome>(() =>
+  cfg.value.ends_without_lead === true ? 'no_lead' : cfg.value.intermediate === true ? 'intermediate' : 'complete'
+)
+const resultOutcomeOptions = computed(() => [
+  { label: t('result_outcome_complete'), value: 'complete' },
+  { label: t('intermediate_label'), value: 'intermediate' },
+  { label: t('result_outcome_no_lead'), value: 'no_lead' },
+])
+const resultOutcomeHint = computed(() => {
+  switch (resultOutcome.value) {
+    case 'intermediate':
+      return t('intermediate_hint')
+    case 'no_lead':
+      return t('result_outcome_no_lead_hint')
+    default:
+      return t('result_outcome_complete_hint')
+  }
+})
+function setResultOutcome(value: ResultOutcome): void {
+  cfg.value.intermediate = value === 'intermediate'
+  cfg.value.ends_without_lead = value === 'no_lead'
+}
 
 const open = reactive({ inhalt: true })
 

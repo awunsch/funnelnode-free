@@ -2,7 +2,7 @@
 
 Source code of the compiled JavaScript/CSS in `assets/dist/free/` of the
 [FunnelNode](https://wordpress.org/plugins/funnelnode/) WordPress plugin
-(version 1.2.1).
+(version 1.3.0).
 
 ```sh
 npm ci
